@@ -1666,12 +1666,11 @@ async function loadRetryQueue() {
   }
 }
 
-// ── Init ──────────────────────────────────────────────────────
-renderVersionUI();
-updateSettingsBtn();
-updateLoginSettingsBtn(); // defined in 22_login-screen.html block
-loadEmployeesList();       // defined in 22_login-screen.html block
-checkWorkerVersion();      // بيسكت لو الإعدادات لسه مش مضبوطة (بند ٢٩)
+// ── Init ── اتنقل لآخر السكربت (بعد §AUTH-JS و§LOG-JS) ───────────
+// 🔴 loadEmployeesList() بتنادي renderLoginMode() اللي بتكتب في `let loginMode`
+//    (معرّفة تحت في §AUTH-JS) — النداء من هنا كان بيرمي «Cannot access 'loginMode'
+//    before initialization» لما الإعدادات تكون ناقصة (جهاز جديد)، ويوقّف باقي
+//    السكربت بما فيه initLogFilters().
 // ⚠️ initLogFilters() بتتنادى في **آخر السكربت** مش هنا: هي بتلمس
 //    LOG_TYPE_META و msState وهما `const` في §LOG-JS تحت، و const مش
 //    مرفوعة (TDZ) — النداء من هنا بيرمي ReferenceError ويوقّف كل الـ init.
@@ -3027,6 +3026,11 @@ async function exportLogXLSX() {
 
 
 // ── Init (تكملة) — بعد تعريف كل الـ const بتاعة §LOG-JS ─────
+renderVersionUI();
+updateSettingsBtn();
+updateLoginSettingsBtn();
+loadEmployeesList();
+checkWorkerVersion();      // بيسكت لو الإعدادات لسه مش مضبوطة (بند ٢٩)
 initLogFilters();          // قوايم الفلاتر + حالة الأيقونة والترتيب
 
 </script>
