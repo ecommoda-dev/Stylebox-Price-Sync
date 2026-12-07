@@ -678,6 +678,9 @@ body {
   padding: 9px 12px; font-size: 12px; font-weight: 800; text-align: center; line-height: 1.6;
 }
 .login-notice.visible { display: block; }
+.rq-table { width:100%; border-collapse:collapse; font-size:12px; }
+.rq-table th, .rq-table td { padding:6px 8px; border-bottom:1px solid var(--border); text-align:start; }
+.rq-table th { color:var(--text-secondary); font-weight:600; }
 </style>
 
 <!-- ══ HTML ══════════════════════════════════════════════════════ -->
@@ -750,7 +753,18 @@ body {
       <!-- Latest version — blue badge (النص من TOOL_VERSION) -->
       <div class="cl-version-block">
           <div class="cl-version-row">
-            <span class="cl-ver-badge" id="clLatestBadge">v1.5.0</span>
+            <span class="cl-ver-badge" id="clLatestBadge">v1.6.0</span>
+            <span class="cl-ver-date">07-12-2026</span>
+          </div>
+          <ul class="cl-items">
+            <li class="cl-item"><span class="cl-tag new">جديد</span><span>كارت <b>⏳ طابور الإعادة</b> في تاب المزامنة (قراءة فقط): الأسعار اللي ووردبريس رفضها لحظيًا (429 أو الموقع واقع) بتتحفظ وبتتبعت تلقائيًا كل ١٥ دقيقة بدل ما تضيع.</span></li>
+            <li class="cl-item"><span class="cl-tag new">جديد</span><span>Worker <code>v1.6.0</code>: مهلة ٢٥ ث على نداء ووردبريس، و52x/شبكة = <code>wp_unavailable_queued</code> (⏳ مؤجّل)، وكاش لتوكن شوبيفاي.</span></li>
+            <li class="cl-item"><span class="cl-tag change">تغيير</span><span>الواجهة بتطلب Worker <code>1.6.0</code> على الأقل.</span></li>
+          </ul>
+        </div>
+        <div class="cl-version-block">
+          <div class="cl-version-row">
+            <span class="cl-ver-badge">v1.5.0</span>
             <span class="cl-ver-date">21-11-2026</span>
           </div>
           <ul class="cl-items">
@@ -874,6 +888,7 @@ body {
             <tr><td><code>get_logs_count</code></td><td>العدد الكلي المطابق للفلاتر — للصفحات وللأرقام على الشاشة</td></tr>
             <tr><td><code>get_logs_export</code></td><td>كل المطابق للفلاتر لحد السقف (2000) — بيرجّع <code>cap</code> و<code>total</code> و<code>truncated</code> عشان التقصّ يبان</td></tr>
             <tr><td><code>delete_logs</code></td><td>(POST) مسح صفوف من السجل — <code>mode:'ids'</code> للمحدد أو <code>mode:'filter'</code> لكل المطابق للفلاتر (بحارس <code>expectedTotal</code> و<code>untilTs</code>). مقيّد بـ tool الأداة ومابيلمسش login/logout، وبيسجّل صف تدقيق <code>logs_deleted</code></td></tr>
+            <tr><td><code>get_retry_queue</code></td><td>طابور الإعادة (قراءة فقط): العدد · الأقدم · أول ٢٠ صف — بيغذّي كارت ⏳ طابور الإعادة</td></tr>
             <tr><td><code>get_config</code></td><td>نسخة الـ Worker — الواجهة بتقارنها بـ <code>MIN_WORKER_VERSION</code></td></tr>
             <tr><td><code>diag</code></td><td>فحص ذاتي بدون أي كتابة — الأسرار (أسماء وأطوال بس) · <code>PRICE_DIFFERENCE</code> بقيمتها · D1 · شوبيفاي وصلاحياتها وتكلفة الاستعلام · endpoint ووردبريس</td></tr>
             <tr><td><code>/webhook</code></td><td>مسار الويبهوك (Shopify HMAC — مش Bearer)</td></tr>
@@ -1078,6 +1093,17 @@ body {
     لحظة أي تعديل على المنتج. الشاشة دي مش محتاجة لتشغيل المزامنة العادية —
     استخدمها بس للمزامنة الشاملة تحت، ولمتابعة السجل في التاب التاني.
   </p>
+</div>
+
+<!-- ─── §TOOL::retryQueue — طابور الإعادة (قراءة فقط) ─── -->
+<div class="card" id="retryQueueCard">
+  <h3>⏳ طابور الإعادة</h3>
+  <p class="hint">
+    أحداث الويبهوك اللي ووردبريس رفضها لحظيًا (سقف الاستضافة 429 أو الموقع واقع 52x) بتتحفظ هنا وبتتبعت تلقائيًا
+    كل ١٥ دقيقة. الطابور الفاضي = كل حاجة اتزامنت. (أسعار)
+  </p>
+  <div id="rqSummary" class="hint" style="font-weight:600;">جارٍ القراءة...</div>
+  <div id="rqRows" style="overflow-x:auto;"></div>
 </div>
 
 <div class="card">
@@ -1334,7 +1360,7 @@ body {
 // ── Config ────────────────────────────────────────────────────
 // نسخة الواجهة — مصدر **واحد** بيملّي زرار الهيدر وبادج الـ Changelog عن طريق
 // renderVersionUI(). (نص النسخة في شاشة الدخول — Standards #24 — لسه مطلوب.)
-const TOOL_VERSION = '1.5.0';
+const TOOL_VERSION = '1.6.0';
 
 // عدد الـ variants في صفحة المزامنة الشاملة — **للعرض في نافذة التأكيد بس**.
 // السلطة الحقيقية BULK_SYNC_PAGE_SIZE في الـ Worker؛ لو اتغيّرت هناك، الرقم
@@ -1359,7 +1385,7 @@ const BULK_PAGE_GAP_MS  = 1500;
 //    Worker أقدم **مش هيرجّع خطأ**، هيرجّع
 //    undefined في صمت → رسالة نجاح على تصدير مقصوص. عشان كده الحارس إلزامي
 //    في نفس التسليم اللي بيضيف القراءة.
-const MIN_WORKER_VERSION = '1.5.0';
+const MIN_WORKER_VERSION = '1.6.0';
 
 // 🔴 رابط الـ Worker **ثابت في الكود**، مش حقل إعدادات ولا localStorage:
 //    الرابط مش سر (الحماية في WORKER_SECRET + CORS allowlist)، واسم الـ Worker
@@ -1675,6 +1701,36 @@ async function apiGet(action, params = {}) {
   return apiRequest(`${workerUrl.replace(/\/$/, '')}?${qs}`, {
     headers: { 'Authorization': `Bearer ${workerSecret}` },
   });
+}
+
+
+// ── §TOOL-JS::retryQueue — طابور الإعادة (قراءة فقط، get_retry_queue) ──
+async function loadRetryQueue() {
+  const sum = document.getElementById('rqSummary');
+  const box = document.getElementById('rqRows');
+  if (!sum || !box) return;
+  try {
+    const d = await apiGet('get_retry_queue');
+    if (!d || d.ok === false) throw new Error((d && d.error) || 'رد غير متوقع');
+    if (!d.pending) {
+      sum.textContent = '✅ الطابور فاضي — مفيش حاجة مستنية.';
+      box.innerHTML = '';
+      return;
+    }
+    const ageH = d.oldest ? Math.max(0, Math.round((Date.now() - new Date(d.oldest).getTime()) / 36e5 * 10) / 10) : null;
+    sum.textContent = `⏳ ${d.pending.toLocaleString('en-US')} مستني` + (ageH !== null ? ` · أقدم واحد من ${ageH} ساعة` : '')
+      + ` · الحد: ${d.maxAttempts} محاولة أو ${d.maxAgeHours} ساعة`;
+    const rows = (d.rows || []).map(r => `<tr>
+      <td>${esc(r.sku || '—')}</td><td>${esc(r.variation_id ?? '—')}</td>
+      <td>${esc(r.regular_price)}${r.sale_price ? ' / ' + esc(r.sale_price) : ''}</td><td>${esc(r.attempts)}</td>
+      <td>${r.first_queued_at ? esc(formatDateTime(r.first_queued_at)) : '—'}</td>
+      <td style="max-width:260px;overflow-wrap:anywhere;">${esc(r.last_error || '—')}</td></tr>`).join('');
+    box.innerHTML = `<table class="rq-table"><thead><tr><th>SKU</th><th>Variation</th><th>السعر (عادي / تخفيض)</th><th>محاولات</th><th>اتحفظ</th><th>آخر خطأ</th></tr></thead><tbody>${rows}</tbody></table>`
+      + (d.pending > (d.rows || []).length ? `<p class="hint">معروض أقدم ${(d.rows || []).length} من ${d.pending}.</p>` : '');
+  } catch (e) {
+    sum.textContent = '⚠️ تعذّر قراءة الطابور: ' + (e && e.message ? e.message : e);
+    box.innerHTML = '';
+  }
 }
 
 // ── Init ──────────────────────────────────────────────────────
@@ -1999,6 +2055,7 @@ async function finishLogin(username, displayName) {
 
   // ── CUSTOMIZE: post-login actions ───────────────────────────
   loadAllEmployees();
+  loadRetryQueue();
   // ──────────────────────────────────────────────────────────
 }
 
@@ -2400,6 +2457,7 @@ const LOG_TYPE_META = {
   hmac_failed:             { cls:'log-type-bad',  label:'🔒 فشل HMAC' },
   unexpected_error:        { cls:'log-type-bad',  label:'❌ خطأ غير متوقع' },
   rate_limited:            { cls:'log-type-warn', label:'⏳ مؤجّل — سقف الاستضافة' },
+  wp_unavailable_queued:   { cls:'log-type-warn', label:'⏳ مؤجّل — الموقع مش متاح' },
 };
 
 // ─── §LOG-JS::results — مفردات extra.result (constants §12) ───
