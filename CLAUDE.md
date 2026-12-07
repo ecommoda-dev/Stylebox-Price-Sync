@@ -2,14 +2,14 @@
 
 # مزامنة أسعار Stylebox (`Stylebox-Price-Sync`)
 
-![version](https://img.shields.io/badge/version-v1.5.0-blue)
+![version](https://img.shields.io/badge/version-v1.6.0-blue)
 
 **بتعمل إيه:** بتستقبل ويبهوك `PRODUCTS_UPDATE` من Shopify وبتزامن سعر أي
 variant مربوط بـ `custom.wordpress_variation_id` مع WooCommerce (stylebox.online)
 تلقائيًا، مع هامش سعر ثابت (`PRICE_DIFFERENCE`) وTriple-check (SKU + GTIN).
 فيها كمان مزامنة شاملة يدوية (`bulk_sync_all`) لكل الكتالوج صفحة صفحة.
 **مين بيستخدمها:** حسابات / إدارة المخزون — تشغيل تلقائي بالكامل، الواجهة للمراقبة والمزامنة الشاملة اليدوية بس.
-**الإصدار:** Worker `v1.5.0` · الواجهة `v1.5.0`   ← الاتنين مستقلين (v1.5.0 = مسح سجلات من شاشة السجل · v1.4.0 = حل الـ 429: دفعات + circuit breaker + استئناف). خط الأساس
+**الإصدار:** Worker `v1.6.0` · الواجهة `v1.6.0`   ← الاتنين مستقلين (v1.5.0 = مسح سجلات من شاشة السجل · v1.4.0 = حل الـ 429: دفعات + circuit breaker + استئناف). خط الأساس
 وقت النقل لـ git كان `v1.0.0`/`v1.0.0` (26-08-2026)؛ الرفع الحالي من جردة
 12-09-2026 (دفعات ١+٢+٣ في v1.1.0، ودفعات ٤+٥ في v1.2.0)، و`v1.2.1` (24-09-2026)
 بتاعة `check-log-values.mjs` المصلَّح + تسجيل الـ١٦ قيمة كاملة في
@@ -33,6 +33,7 @@ Step 7-ج).
 | `bulk_sync_all` | صفحة واحدة (40 variant) من كل الكتالوج — بترجع `cursor` للصفحة الجاية. **v1.4.0:** بتتخطّى كاش «آخر مزامنة» (`force`) وبتبعت الصفحة على دفعتين (≈ نداءين لووردبريس). الرد: `ok` · `scanned` · `linked` · `results` (عدّادات الخمس مفردات) · `deferred` · `rateLimited` · `retryAfterSec` · `hasMore` · `nextCursor` · `done`. لو `rateLimited:true` فـ `nextCursor` = **نفس cursor الصفحة** والواجهة بتعيدها بعد انتظار |
 | `diag` | فحص ذاتي **بدون أي كتابة**: الأسرار (أسماء وأطوال بس) · `PRICE_DIFFERENCE` **بقيمتها** (var مش سر، وهي الفخ الموثّق تحت) · D1 والجدولين · شوبيفاي OAuth والصلاحيات و`throttleStatus` · endpoint ووردبريس القديم (GET على variation وهمي، 404 = شغّال والسر مقبول) **+ endpoint الدفعات** (`POST variation-prices` بـ `items: []` — **400 = شغّال**، `404` = السنيپت لسه ما اتلصقش، `401/403` = السر غلط) |
 | `delete_logs` | **(POST)** مسح صفوف من سجل العمليات. `mode:'ids'` (المحدد، ≤500) أو `mode:'filter'` (كل المطابق للفلاتر؛ `expectedTotal` + `untilTs` إلزاميين، سقف 5000 في النداء ويرجّع `remaining`). مقيّد بـ `tool` الأداة من الكود، وlogin/logout مستثنيين، والموظف لازم نشط. المطابق فعليًا > `expectedTotal` → **409** ومفيش مسح. **مفيش تراجع** — كل عملية بتكتب صف `logs_deleted`. الرد: `ok` · `deleted` · `remaining` · `logged` |
+| `get_retry_queue` | **(v1.6.0)** طابور الإعادة (قراءة فقط): `pending` · `oldest` · `rows` (أول ٢٠) — بيغذّي كارت ⏳ في الواجهة |
 | `get_config` | نسخة الـ Worker (`WORKER_VERSION`) — الواجهة بتقارنها بـ `MIN_WORKER_VERSION` عندها وبتحذّر لو الـ Worker أقدم (Promote ناقص / rollback) |
 | `get_logs` / `get_logs_count` / `get_logs_export` | سجل العمليات — فلترة وعدّ وترتيب **كلهم server-side**. الفلاتر المقبولة على التلاتة بنفس المجموعة: `employees` · `types` (CSV) · `search` (بيدوّر في **`sku`**) · `searchNotes` · `dateFrom` · `dateTo` · `sortBy`/`sortDir` (على `get_logs` بس). و`get_logs_export` بيرجّع `cap` و`total` و`truncated` جنب الصفوف |
 
@@ -110,6 +111,25 @@ type  : synced · no_price_change_skipped · not_linked_yet · stale_event_skipp
 > (نفس عيلة `writeLogBatch` بدون `s` وshorthand `{ tool, type }` الموثّقة في
 > السكيل). اتكتشف بمراجعة يدوية لأسماء دوال الكتابة في `processVariant`، مش
 > من أوتبوت الفحص نفسه.
+
+## ♻️ طابور الإعادة وأعطال الموقع (v1.6.0 · 07-12-2026)
+
+رجّعنا لـ Price-Sync نفس حماية Stock-Sync (قرار أحمد: "موافق" على الاستعادة):
+
+- **مهلة** `AbortSignal.timeout(25000)` على نداء الدفعة. أي `502/503/504/520–526` أو شبكة/timeout = `WpUnavailableError` (مش `unexpected_error`). **500 مش في القايمة عن قصد.**
+- **كاش توكن شوبيفاي** + تجديد عند 401 (`getAccessToken({force:true})`) — النداء الزيادة اتشال من كل ويبهوك.
+- **طابور D1** `stylebox_price_sync_retry` (بيتعمل تلقائيًا): `variant_id` PK · `variation_id` · `sku` · `regular_price` · `sale_price` · `triggered_at` · `claimed` · `attempts` · `first_queued_at` · `last_error` · `source` · `updated_at`. صف لكل variant، الأحدث بيكسب، والحجز بيفضل.
+- **ويبهوك** اترفض بـ 429 فاضي أو الموقع واقع ⇒ الحدث في الطابور + صف `rate_limited` / `wp_unavailable_queued` (`warning`، `extra.queued=true`). **كان الـ 429 بيضيع التحديث** — البند «طابور D1 + Cron للويبهوك = مؤجل» اتقفل.
+- **Cron** `7-59/15 * * * *` (٧ · ٢٢ · ٣٧ · ٥٢ — متزحزح عن Stock-Sync). فاضي = `SELECT` واحد. بيعيد بنداء دفعات واحد (≤٢٠)، حارس الترتيب شغّال، والسقف **٩٦ محاولة أو ٢٤ ساعة** ⇒ `wp_update_failed` نهائي. لسه فاشل ⇒ `attempts+1` بلا صف سجل جديد.
+- **الشاملة:** أول عطل موقع = نفس سلوك الـ 429 (circuit breaker + إعادة الصفحة من نفس الـ cursor).
+- **الاختبارات:** `node test.mjs` (١٢ قسم) و`node check-html.mjs` اتضافوا — اتنقلوا من Stock-Sync بنفس الفكرة.
+- **الواجهة v1.6.0:** كارت «⏳ طابور الإعادة» + نوع السجل `wp_unavailable_queued`، و`MIN_WORKER_VERSION = 1.6.0`.
+
+**قرارات:** Cron ١٥ دقيقة (أحمد: "موافق ربع ساعة"). **مرفوض:** بوابة ووردبريس موحّدة. **مؤجّل:** توحيد هيدر السر (`X-Sync-Header-Secret` → `X-EcomModa-Secret`)، شاشة السجل بالمعيار الجديد (لو ماتعملتش في نفس الجلسة، افتح بند 🟡 تحت).
+
+```sql
+SELECT variant_id, sku, regular_price, sale_price, attempts, first_queued_at, last_error FROM stylebox_price_sync_retry ORDER BY first_queued_at;
+```
 
 ## المضبوط فعليًا في الداشبورد
 
@@ -228,9 +248,10 @@ variants متتبَّعة في stylebox_price_sync_state: 801
 | shopify-graphql-helper | v3.2.0 |
 | woocommerce-sync-helper | v2.2.0 |
 
-آخر مطابقة: 21-11-2026 · `index.js` v1.5.0 · `index.html` v1.5.0
+آخر مطابقة: 07-12-2026 · `index.js` v1.6.0 · `index.html` v1.6.0
 🔴 معلّقة:
-- 🟡 **طابور D1 + Cron للويبهوك = مؤجل** (Tier 4، خارج نطاق v1.4.0): ويبهوك اتّرفض بـ 429 بيضيع (صف `rate_limited` + الشاملة بتلحقه). بيتعمل بس لو أحمد طلب.
+- ✅ **اتقفل 07-12-2026:** طابور D1 + Cron للويبهوك (v1.6.0).
+- ⚠️ **اختبار حي بعد نشر v1.6.0:** `get_config` = `1.6.0` · 🩺 فحص النظام ⇒ `D1 retry queue ✅` · Cloudflare → Triggers يعرض `7-59/15 * * * *` · بعد أول 429 حقيقي: `rate_limited` (queued) ثم `synced` بـ `origin=retry_queue`.
 - 🟡 **`PRICE_DIFFERENCE`: تعارض بين الوثائق والـ `wrangler.toml`** — `CLAUDE.md` فوق بيقول `100` متأكَّدة من D1 (26-08-2026)، و`wrangler.toml` فيه `"0"`. اتلاحظ في جلسة v1.4.0 ومالمستوش — تحقق من 🩺 فحص النظام (بيعرض القيمة الفعلية) قبل أول مزامنة شاملة.
 - 🟡 **POST القديم `variation-price/{id}` مابينادّيش `WC_Product_Variable::sync()`** (بيمسح transients بس) — تحسين آمن اختياري على سنيپت ووردبريس القديم، مش شرط.
 - 🟡 **٤٥٠ صف `sku_mismatch`** في خط الأساس القديم — رقم كبير نسبيًا لأداة
@@ -254,6 +275,6 @@ variants متتبَّعة في stylebox_price_sync_state: 801
 
 ---
 
-آخر تحديث: 21-11-2026 — 23:10 — v1.5.0: مسح سجلات من شاشة السجل (المحدد / كل المطابق للفلاتر) + صف تدقيق `logs_deleted`
+آخر تحديث: 07-12-2026 — v1.6.0: مهلة + 52x + كاش توكن + طابور إعادة + Cron ١٥ دقيقة + كارت الطابور. · 21-11-2026 — 23:10 — v1.5.0: مسح سجلات من شاشة السجل (المحدد / كل المطابق للفلاتر) + صف تدقيق `logs_deleted`
 
 </div>

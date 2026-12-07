@@ -29,3 +29,11 @@ PRICE_DIFFERENCE  = "0"
 #    Worker → Settings → Variables and Secrets → علّم Secret
 #    وبعدها: Deployments → Version History → ⋯ → Promote version
 #    المطلوب: WORKER_SECRET · CLIENT_ID · CLIENT_SECRET · SYNC_SECRET
+
+# ─── Cron: تفريغ طابور إعادة الويبهوك (v1.6.0) ─────────────────
+# كل ١٥ دقيقة (UTC). الطابور فاضي = SELECT واحد وخروج من غير أي نداء لووردبريس. اللي فيه بيتبعت بنداء
+# دفعات واحد (≤٢٠) — أقصى ٤ نداءات/ساعة. الـ circuit breaker بيوقف الدورة عند أول رفض (429/52x).
+# قرار أحمد 07-12-2026. الدقايق ٧ · ٢٢ · ٣٧ · ٥٢ (مش ٠ · ١٥ · ٣٠ · ٤٥ زي Stock-Sync) عن قصد: النافذة
+# مشتركة (~٣٠ نداء/دقيقة) فمفيش داعي الـ Workers التنين يفرّغوا طابورهم في نفس الدقيقة.
+[triggers]
+crons = ["7-59/15 * * * *"]

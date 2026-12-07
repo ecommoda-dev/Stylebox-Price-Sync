@@ -1,5 +1,5 @@
-// EcomModa — Stylebox Price Sync (v1.4.0)
-// skills: worker-builder v4.2.0 · constants v6.0.1 · shopify-graphql-helper v3.2.0 · woocommerce-sync-helper v2.2.0 — 21-11-2026
+// EcomModa — Stylebox Price Sync (v1.6.0)
+// skills: worker-builder v4.2.0 · constants v6.0.1 · shopify-graphql-helper v3.2.0 · woocommerce-sync-helper v2.2.0 — 07-12-2026
 
 // ══════════════════════════════════════════════════════
 // ══════════════════════════════════════════════════════
@@ -9,7 +9,7 @@ const TOOL_NAME = 'stylebox_price_sync';
 
 // بيرجع من ?action=get_config — الواجهة بتقارنه بـ MIN_WORKER_VERSION عندها،
 // فـ Promote ناقص أو rollback بيبان بدل ما يفضل صامت.
-const WORKER_VERSION = '1.5.0';
+const WORKER_VERSION = '1.6.0';
 
 // ⚠️ TEMPORARY — bulk_sync_all (أضيفت [تاريخ اليوم]) لمرة واحدة/دورية لعمل
 // سحب شامل على كل الـ variants في شوبيفاي بدل ما ننتظر الويبهوك واحد واحد.
@@ -36,6 +36,18 @@ const BULK_SYNC_PAGE_SIZE = 40;
 const WP_BATCH_SIZE   = 20;    // عدد الـ items في النداء الواحد (حد السيرفر الأقصى ٥٠)
 const WP_BATCH_GAP_MS = 1500;  // فاصل بين دفعتين متتاليتين — متوازي ممنوع (الموقع بيرجّع 500)
 const RATE_LIMIT_DEFAULT_RETRY_SEC = 120;  // لو Retry-After غايب: النافذة بتفضى بعد ~١٫٥–٢ دقيقة سكون
+
+// ─── §RETRY-QUEUE (v1.6.0) — نفس نمط Stylebox-Stock-Sync v3.4.0 ───
+// الويبهوك لو اتّرفض بـ 429 أو الموقع كان واقع (52x/شبكة/timeout) بيتحفظ في جدول بدل ما يضيع،
+// والـ Cron (wrangler.toml → كل ١٥ دقيقة) بيعيده بنداء دفعات واحد. الطابور الفاضي = SELECT واحد وخروج.
+const RETRY_QUEUE_BATCH  = WP_BATCH_SIZE;          // أقصى عدد بيتفرّغ في الدورة = نداء ووردبريس واحد
+const RETRY_MAX_AGE_MS   = 24 * 60 * 60 * 1000;    // بعد ٢٤ ساعة الحدث بيتسجّل فشل نهائي ويتشال
+const RETRY_MAX_ATTEMPTS = 96;                     // ٩٦ دورة × ١٥ دقيقة = ٢٤ ساعة
+
+// ردود الموقع اللي معناها «الموقع واقع لحظيًا» (مش خطأ بيانات): 502/503/504 + 520–526 (Cloudflare).
+// ⚠️ 500 مش هنا عن قصد — الموقع بيرجّعه تحت ضغط التوازي (خطأ مش عطل بنية تحتية). 429 ليه مسار لوحده.
+const WP_UNAVAILABLE_STATUSES = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526]);
+const WP_FETCH_TIMEOUT_MS = 25000;   // من غيره fetch لووردبريس ممكن يعلّق لحد ما Cloudflare يقفل العملية من غير ولا صف سجل
 
 // ══════════════════════════════════════════════════════
 // §CORS — Option B (write tool, strict allowlist)
@@ -165,7 +177,12 @@ function getPriceDiff(env) {
 // (worker-builder Step 5A ⑯ ②). الاسم OAUTH_MAX_ATTEMPTS مقصود — وصفة الجرد بتدوّر عليه.
 const OAUTH_MAX_ATTEMPTS = 3;
 
-async function getAccessToken(env) {
+// كاش التوكن على مستوى الـ isolate (v1.6.0 — زي Stock-Sync): من غيره كل تسليمة ويبهوك كانت بتعمل
+// نداء OAuth كامل. التوكن مشترك مع باقي Workers الستاك، فالنداءات الزيادة بتاكل من نفس الميزانية.
+let cachedToken = null; // { token, expiresAt }
+
+async function getAccessToken(env, { force = false } = {}) {
+  if (!force && cachedToken && Date.now() < cachedToken.expiresAt) return cachedToken.token;
   let lastErr = null;
   for (let attempt = 1; attempt <= OAUTH_MAX_ATTEMPTS; attempt++) {
     try {
@@ -189,6 +206,11 @@ async function getAccessToken(env) {
       }
       const data = await resp.json();
       if (!data.access_token) throw new Error('No access_token in response');
+      // هامش دقيقة قبل الانتهاء الحقيقي — عشان ما نستخدمش توكن بيموت أثناء النداء
+      const ttlMs = Number.isFinite(data.expires_in)
+        ? Math.max(60_000, data.expires_in * 1000 - 60_000)
+        : 30 * 60 * 1000;
+      cachedToken = { token: data.access_token, expiresAt: Date.now() + ttlMs };
       return data.access_token;
     } catch (e) {
       lastErr = e;
@@ -228,6 +250,13 @@ async function shopifyGQL(env, token, query, variables = {}, opName = 'shopify',
       throw lastErr;
     }
 
+    if (resp.status === 401 && attempt < MAX_ATTEMPTS) {
+      // التوكن المكاشد اتلغى (أو اتدوّر) — نمسح الكاش ونجيب واحد جديد ونعيد المحاولة بدل ما الصفحة كلها تفشل
+      cachedToken = null;
+      token = await getAccessToken(env, { force: true });
+      lastErr = new Error(`${opName}: شوبيفاي ردّت 401 — التوكن اتجدّد`);
+      continue;
+    }
     if (!resp.ok) {
       const retriable = resp.status === 429 || resp.status >= 500;
       lastErr = new Error(`${opName}: شوبيفاي ردّت HTTP ${resp.status} — ${text.slice(0, 180)}`);
@@ -310,7 +339,7 @@ const LOG_REGISTRY = {
     'stale_event_skipped', 'no_triggered_at_header', 'invalid_price',
     'no_price_change_skipped', 'wp_variation_not_found', 'sku_mismatch',
     'gtin_mismatch', 'synced', 'wp_update_failed', 'rate_limited',
-    'logs_deleted',
+    'logs_deleted', 'wp_unavailable_queued',
   ]),
 };
 
@@ -562,16 +591,34 @@ class RateLimitError extends Error {
   }
 }
 
+// 52x/5xx/شبكة/timeout = الموقع مش متاح لحظيًا (v1.6.0 — حادث 525 في Stock-Sync 01-12-2026).
+// httpStatus=null لفشل الشبكة والـ timeout. ⚠️ الـ timeout ممكن يبقى كتابة اتنفّذت فعلًا والردّ ضاع —
+// الإعادة آمنة لأن الـ endpoint بيضبط السعر (idempotent) والسيرفر بيرجّع unchanged.
+class WpUnavailableError extends Error {
+  constructor(httpStatus, detail) {
+    super(httpStatus ? `WP batch failed: ${httpStatus} ${detail || ''}`.trim() : `WP batch: فشل شبكة/timeout — ${detail || ''}`.trim());
+    this.name = 'WpUnavailableError';
+    this.httpStatus = httpStatus;
+  }
+}
+
 async function wcBatchUpdatePrices(env, items) {
-  const res = await fetch(
-    `${String(env.WP_BASE_URL).replace(/\/$/, '')}/wp-json/ecommoda/v1/variation-prices`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Sync-Header-Secret': env.SYNC_SECRET },
-      body: JSON.stringify({ items }),
-    }
-  );
-  const text = await res.text();
+  let res, text;
+  try {
+    res = await fetch(
+      `${String(env.WP_BASE_URL).replace(/\/$/, '')}/wp-json/ecommoda/v1/variation-prices`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Sync-Header-Secret': env.SYNC_SECRET },
+        body: JSON.stringify({ items }),
+        signal: AbortSignal.timeout(WP_FETCH_TIMEOUT_MS),
+      }
+    );
+    text = await res.text();
+  } catch (e) {
+    throw new WpUnavailableError(null, e?.message || String(e));
+  }
+  if (WP_UNAVAILABLE_STATUSES.has(res.status)) throw new WpUnavailableError(res.status, text.slice(0, 120));
   if (res.status === 429) {
     // 429 بجسم **فاضي** = سقف الاستضافة (اتقفل قبل ما PHP يشتغل) → circuit breaker.
     // 429 بجسم JSON = حاجة تانية (بلجن/ووكومرس) → خطأ عادي، مش rate limit.
@@ -679,6 +726,173 @@ async function updateLastSyncedPrice(db, variantId, regularPrice, salePrice) {
       last_synced_sale_price    = excluded.last_synced_sale_price,
       updated_at                = excluded.updated_at
   `).bind(variantId, regularPrice, salePrice ?? '', now).run();
+}
+
+// ══════════════════════════════════════════════════════
+// §RETRY-QUEUE — طابور إعادة الويبهوك المرفوض بـ 429 أو الموقع الواقع (v1.6.0)
+// ══════════════════════════════════════════════════════
+// ليه: شوبيفاي مابتعيدش التسليمة بعد الـ 200، فتحديث سعر اتّرفض (429 / 52x / timeout) كان بيضيع لحد ما
+// المنتج يتحرّك تاني أو تشغّل الشاملة. دلوقتي الحدث بيتحفظ هنا (صف واحد لكل variant_id — الأحدث بيكسب)
+// والـ Cron (كل ١٥ دقيقة) بيبعت اللي متراكم **بنداء دفعات واحد**. الصف بيتمسح لما ياخد نتيجة نهائية.
+// ممنوع retry/setTimeout جوّه waitUntil (كل نداء زيادة وقت الضغط بيزوّد الـ 429).
+//
+// الجدول بيتعمل تلقائيًا (CREATE TABLE IF NOT EXISTS مرة لكل isolate) — ولو حبيت تعمله بإيدك:
+// CREATE TABLE IF NOT EXISTS stylebox_price_sync_retry (variant_id TEXT PRIMARY KEY, variation_id TEXT NOT NULL, sku TEXT, regular_price TEXT NOT NULL, sale_price TEXT, triggered_at TEXT NOT NULL, claimed INTEGER NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0, first_queued_at TEXT NOT NULL, last_error TEXT, source TEXT, updated_at TEXT NOT NULL);
+//
+// 🔴 حارس الترتيب شغّال هنا كمان: الحجز (claim) بيفضل متحجوز طول ما الحدث في الطابور. وقت التفريغ لو
+//    stylebox_price_sync_state فيها طابع أحدث من طابع الصف ⇒ حدث أحدث اتعالج بعده ⇒ الصف بيتشال
+//    (stale_event_skipped) ومابيكتبش سعر قديم فوق أحدث.
+// ⚠️ الصف بيخزّن السعر **النهائي** (بعد PRICE_DIFFERENCE وقت الحدث) — لو الفرق اتغيّر والحدث لسه في الطابور
+//    هيتبعت بالفرق القديم (الشاملة بتصلّحه). نافذة الطابور ١٥ دقيقة عادةً فالاحتمال ضعيف.
+const RETRY_TABLE_SQL = 'CREATE TABLE IF NOT EXISTS stylebox_price_sync_retry (variant_id TEXT PRIMARY KEY, variation_id TEXT NOT NULL, sku TEXT, regular_price TEXT NOT NULL, sale_price TEXT, triggered_at TEXT NOT NULL, claimed INTEGER NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0, first_queued_at TEXT NOT NULL, last_error TEXT, source TEXT, updated_at TEXT NOT NULL)';
+let retryTableReady = false;
+
+async function ensureRetryTable(db) {
+  if (retryTableReady) return;
+  await db.prepare(RETRY_TABLE_SQL).run();
+  retryTableReady = true;
+}
+
+// بيرجّع { queued, replaced } — replaced = الصف الأقدم اللي اتبدّل (عشان يتسجّل له stale_event_skipped).
+// queued=false ⇒ فيه صف أحدث متخزّن أصلًا (الحدث ده أقدم) ⇒ المنادي يسجّله stale.
+async function enqueueRetry(db, e) {
+  await ensureRetryTable(db);
+  const prev = await db.prepare(
+    'SELECT triggered_at, sku FROM stylebox_price_sync_retry WHERE variant_id = ?'
+  ).bind(e.variantId).first();
+  const now = new Date().toISOString();
+  const res = await db.prepare(`
+    INSERT INTO stylebox_price_sync_retry
+      (variant_id, variation_id, sku, regular_price, sale_price, triggered_at, claimed, attempts,
+       first_queued_at, last_error, source, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)
+    ON CONFLICT(variant_id) DO UPDATE SET
+      variation_id = excluded.variation_id, sku = excluded.sku,
+      regular_price = excluded.regular_price, sale_price = excluded.sale_price,
+      triggered_at = excluded.triggered_at, claimed = excluded.claimed,
+      attempts = 0, first_queued_at = excluded.first_queued_at, last_error = excluded.last_error,
+      source = excluded.source, updated_at = excluded.updated_at
+    WHERE excluded.triggered_at >= stylebox_price_sync_retry.triggered_at
+  `).bind(
+    e.variantId, String(e.variationId), e.sku ?? null, String(e.regularPrice), String(e.salePrice ?? ''),
+    e.triggeredAt, e.claimed ? 1 : 0, now, e.lastError ? String(e.lastError).slice(0, 300) : null,
+    JSON.stringify(e.source || {}), now
+  ).run();
+  const queued = (res.meta?.changes ?? 0) > 0;
+  return { queued, replaced: queued && prev ? prev : null };
+}
+
+const retryDelete = (db, variantId, triggeredAt) => db.prepare(
+  'DELETE FROM stylebox_price_sync_retry WHERE variant_id = ? AND triggered_at = ?'
+).bind(variantId, triggeredAt).run();
+
+// للواجهة وللفحص الذاتي — قراءة فقط. الجدول لسه ما اتعملش ⇒ طابور فاضي (مش خطأ).
+async function getRetryQueueStatus(db, limit = 20) {
+  await ensureRetryTable(db);
+  const agg = await db.prepare(
+    'SELECT COUNT(*) AS n, MIN(first_queued_at) AS oldest FROM stylebox_price_sync_retry'
+  ).first();
+  const { results } = await db.prepare(
+    'SELECT variant_id, variation_id, sku, regular_price, sale_price, attempts, first_queued_at, last_error FROM stylebox_price_sync_retry ORDER BY first_queued_at ASC LIMIT ?'
+  ).bind(limit).all();
+  return {
+    pending: agg?.n ?? 0,
+    oldest: agg?.oldest ?? null,
+    cron: '15min',
+    maxAttempts: RETRY_MAX_ATTEMPTS,
+    maxAgeHours: RETRY_MAX_AGE_MS / 3600000,
+    rows: results || [],
+  };
+}
+
+// ── §RETRY-QUEUE::drainRetryQueue ── بيشتغل من الـ Cron. الطابور فاضي = SELECT واحد وخروج (صفر نداء لووردبريس).
+async function drainRetryQueue(env, now = Date.now()) {
+  await ensureRetryTable(env.DB);
+  const { results } = await env.DB.prepare(
+    'SELECT * FROM stylebox_price_sync_retry ORDER BY first_queued_at ASC LIMIT ?'
+  ).bind(RETRY_QUEUE_BATCH).all();
+  const rows = results || [];
+  const stats = { picked: rows.length, sent: 0, kept: 0, expired: 0, superseded: 0 };
+  if (!rows.length) return stats;
+
+  const diff = getPriceDiff(env);
+  const pendingList = [];
+  for (const row of rows) {
+    let src = {};
+    try { src = JSON.parse(row.source || '{}') || {}; } catch { /* source مجرد تتبّع */ }
+    const origin = { origin: 'retry_queue', attempt: row.attempts + 1, queuedAt: row.first_queued_at, triggeredAt: row.triggered_at };
+    const rlog = (entry) => safeWriteLog(env.DB, {
+      tool: TOOL_NAME, sku: row.sku, ...entry, extra: { ...origin, ...(entry.extra || {}) },
+    });
+    const regularPrice = row.regular_price, salePrice = row.sale_price || '';
+    const afterStr = `regular:${regularPrice} / sale:${salePrice || '-'}`;
+
+    // ① انتهت المحاولات أو عدّى عليه ٢٤ ساعة ⇒ فشل نهائي واضح (مش صمت)
+    const ageMs = now - Date.parse(row.first_queued_at);
+    if (row.attempts >= RETRY_MAX_ATTEMPTS || (Number.isFinite(ageMs) && ageMs > RETRY_MAX_AGE_MS)) {
+      await rlog({
+        type: 'wp_update_failed',
+        valueAfter: afterStr,
+        notes: `خلّصت محاولات الإعادة (${row.attempts}) أو عدّى ٢٤ ساعة في الطابور — السعر على الموقع ممكن يكون قديم (آخر خطأ: ${row.last_error || '—'}). المزامنة الشاملة بتصلّحه.`,
+        extra: { result: 'error', stage: 'write', variantId: row.variant_id, wordpressVariationId: row.variation_id, ...src },
+      });
+      await retryDelete(env.DB, row.variant_id, row.triggered_at);
+      stats.expired++;
+      continue;
+    }
+
+    // ② حدث أحدث اتعالج بعده ⇒ الصف ده قديم
+    if (row.claimed) {
+      const st = await env.DB.prepare(
+        'SELECT last_triggered_at FROM stylebox_price_sync_state WHERE variant_id = ?'
+      ).bind(row.variant_id).first();
+      if (st && st.last_triggered_at && st.last_triggered_at > row.triggered_at) {
+        await rlog({
+          type: 'stale_event_skipped',
+          notes: 'الحدث كان في طابور الإعادة وبعدين اتعالج حدث أحدث لنفس الـ variant — اتشال من الطابور من غير كتابة سعر قديم',
+          extra: { result: 'rejected', stage: 'lookup', variantId: row.variant_id, ...src },
+        });
+        await retryDelete(env.DB, row.variant_id, row.triggered_at);
+        stats.superseded++;
+        continue;
+      }
+    }
+
+    // ③ جاهز للإرسال — نفس flushBatch بتاع الويبهوك والشاملة (نفس triple-check ونفس تحويل النتيجة لصف)
+    const p = {
+      variantId: row.variant_id, sku: row.sku, wordpressVariationId: row.variation_id,
+      regularPrice, salePrice, shopifyPrice: null, shopifyCompare: null, diff,
+      webhookId: src.webhookId ?? null, eventId: src.eventId ?? null,
+      retryLater: false, lastError: null,
+      // 429 أو أي خطأ عابر في النداء ⇒ الصف يفضل في الطابور (من غير صف سجل جديد كل دورة)
+      log: async (entry) => {
+        if (entry.type === 'rate_limited' || entry.type === 'wp_unavailable_queued' || entry.type === 'unexpected_error') {
+          p.retryLater = true; p.lastError = entry.notes || entry.type; return true;
+        }
+        return rlog(entry);
+      },
+      release: async () => {},          // الحجز بيفضل — الصف نفسه هو الحدث
+      wasLogged: () => true,
+      row,
+    };
+    pendingList.push(p);
+  }
+
+  if (pendingList.length) {
+    await flushBatch(env, pendingList);
+    for (const p of pendingList) {
+      if (p.retryLater) {
+        await env.DB.prepare(
+          'UPDATE stylebox_price_sync_retry SET attempts = attempts + 1, last_error = ?, updated_at = ? WHERE variant_id = ? AND triggered_at = ?'
+        ).bind(String(p.lastError || '').slice(0, 300), new Date().toISOString(), p.row.variant_id, p.row.triggered_at).run();
+        stats.kept++;
+      } else {
+        await retryDelete(env.DB, p.row.variant_id, p.row.triggered_at);
+        stats.sent++;
+      }
+    }
+  }
+  return stats;
 }
 
 // ══════════════════════════════════════════════════════
@@ -859,6 +1073,14 @@ export default {
           else add(false, 'WooCommerce batch endpoint', `HTTP ${res.status} (المتوقع 400 على items فاضية)`);
         } catch (e) { add(false, 'WooCommerce batch endpoint', `تعذّر الوصول: ${e.message}`); }
 
+        // ⑦ طابور الإعادة (v1.6.0) — قراءة فقط. الجدول بيتعمل تلقائيًا أول مرة.
+        try {
+          const q = await getRetryQueueStatus(env.DB, 1);
+          add(true, 'D1 retry queue', q.pending
+            ? `${q.pending} حدث مستني الإعادة (أقدمهم من ${q.oldest}) — الـ Cron بيفرّغهم كل ١٥ دقيقة`
+            : 'فاضي ✅ (الجدول جاهز)');
+        } catch (e) { add(false, 'D1 retry queue', `فشل: ${e.message} — الحدث المرفوض مش هيتحفظ`); }
+
         return json({ ok: checks.every(c => c.ok), checks }, 200, request);
       }
       // ──────────────────────────────────────────────────────
@@ -867,7 +1089,18 @@ export default {
       // الواجهة بتقارن النسخة دي بـ MIN_WORKER_VERSION عندها — بيكشف Promote
       // ناقص أو rollback، اللي بيخلّي الأداة "شغّالة" وهي بترجّع عقد قديم.
       if (action === 'get_config') {
-        return json({ ok: true, version: WORKER_VERSION, tool: TOOL_NAME }, 200, request);
+        return json({
+          ok: true, version: WORKER_VERSION, tool: TOOL_NAME,
+          bulk: { pageSize: BULK_SYNC_PAGE_SIZE, wpBatchSize: WP_BATCH_SIZE },
+          retryQueue: { cron: '15min', batch: RETRY_QUEUE_BATCH, maxAttempts: RETRY_MAX_ATTEMPTS, maxAgeHours: RETRY_MAX_AGE_MS / 3600000 },
+        }, 200, request);
+      }
+
+      // ─── §RETRY-QUEUE-ENDPOINT (v1.6.0) ──────────────────
+      // قراءة فقط — الواجهة بتعرض الأحداث المستنية الإعادة (بطاقة في تاب المزامنة). الأسعار مش أسرار.
+      if (action === 'get_retry_queue') {
+        const q = await getRetryQueueStatus(env.DB, 20);
+        return json({ ok: true, ...q }, 200, request);
       }
       // ──────────────────────────────────────────────────────
 
@@ -984,6 +1217,18 @@ export default {
       return json({ ok: false, error: e.message || String(e) }, 500, request);
     }
   },
+  // ── §CRON — تفريغ طابور الإعادة (كل ١٥ دقيقة — wrangler.toml [triggers]) ──
+  // الطابور فاضي = SELECT واحد وخروج. اللي فيه بيتبعت بنداء دفعات واحد (≤ RETRY_QUEUE_BATCH).
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(
+      drainRetryQueue(env).catch((e) => safeWriteLog(env.DB, {
+        tool: TOOL_NAME,
+        type: 'unexpected_error',
+        notes: `تفريغ طابور الإعادة فشل: ${e.message || String(e)}`,
+        extra: { result: 'error', stage: 'write', origin: 'retry_queue' },
+      }))
+    );
+  },
 };
 
 // ══════════════════════════════════════════════════════
@@ -1073,9 +1318,74 @@ async function processProductWebhook(env, payload, meta) {
   const pending = [];
   for (const variant of payload.variants) {
     const prep = await prepareVariant(env, variant, { webhookId, eventId, triggeredAt, diff, force: false });
-    if (prep.pending) pending.push(prep.pending);
+    if (!prep.pending) continue;
+    // §RETRY-QUEUE — flushBatch بيبلّغ بـ 429/52x عن طريق p.log (rate_limited / wp_unavailable_queued) وبعدين p.release.
+    // هنا بنلقط البلاغ (مايتكتبش صف دلوقتي) وبنسيب الحجز، والقرار (طابور/فشل) تحت بعد الـ flush.
+    const p = prep.pending;
+    const origLog = p.log, origRelease = p.release;
+    p.deferred = false; p.deferEntry = null; p.releaseNow = origRelease;
+    p.log = async (entry) => {
+      if (entry.type === 'rate_limited' || entry.type === 'wp_unavailable_queued') { p.deferred = true; p.deferEntry = entry; return true; }
+      return origLog(entry);
+    };
+    p.release = async () => { if (!p.deferred) await origRelease(); };   // مأجَّل = الحجز يفضل (الطابور ماسكه)
+    pending.push(p);
   }
   await flushBatch(env, pending);
+
+  for (const p of pending) {
+    if (p.deferred) await queueDeferredVariant(env, p, { webhookId, eventId, topic, shopDomain, triggeredAt });
+  }
+}
+
+// ── §RETRY-QUEUE::queueDeferredVariant ── variant واحد اتأجّل (429/52x) في مسار الويبهوك ⇒ يتحفظ في الطابور.
+// الحجز بيفضل (الصف نفسه هو الحدث). لو الطابور نفسه فشل ⇒ رجوع للسلوك القديم: فشل واضح + إرجاع الحجز.
+async function queueDeferredVariant(env, p, { webhookId, eventId, topic, shopDomain, triggeredAt }) {
+  const entry = p.deferEntry || {};
+  const base = { variantId: p.variantId, wordpressVariationId: p.wordpressVariationId, webhookId, eventId };
+  const after = `regular:${p.regularPrice} / sale:${p.salePrice || '-'}`;
+  const unavail = entry.type === 'wp_unavailable_queued';
+  let q = null, qErr = null;
+  try {
+    q = await enqueueRetry(env.DB, {
+      variantId: p.variantId, variationId: p.wordpressVariationId, sku: p.sku,
+      regularPrice: p.regularPrice, salePrice: p.salePrice,
+      triggeredAt: triggeredAt || new Date().toISOString(),
+      claimed: !!p.claimed, lastError: entry.notes,
+      source: { webhookId, eventId, topic, shopDomain },
+    });
+  } catch (e) { qErr = e; }
+
+  if (q?.queued) {
+    await safeWriteLog(env.DB, {
+      tool: TOOL_NAME, type: unavail ? 'wp_unavailable_queued' : 'rate_limited', sku: p.sku, valueAfter: after,
+      notes: unavail
+        ? `الموقع مش متاح لحظيًا (${entry.extra?.httpStatus ? 'HTTP ' + entry.extra.httpStatus : 'شبكة/timeout'}) — الحدث اتحفظ في طابور الإعادة وهيتبعت تلقائيًا في أقرب دورة (كل ١٥ دقيقة)`
+        : 'WordPress رفض بسبب سقف الاستضافة (429) — الحدث اتحفظ في طابور الإعادة وهيتبعت تلقائيًا في أقرب دورة (كل ١٥ دقيقة)',
+      extra: { result: 'warning', stage: 'write', origin: 'webhook', ...base, retryAfterSec: entry.extra?.retryAfterSec ?? null, httpStatus: entry.extra?.httpStatus ?? null, queued: true, claimKept: !!p.claimed },
+    });
+    if (q.replaced) {
+      await safeWriteLog(env.DB, {
+        tool: TOOL_NAME, type: 'stale_event_skipped', sku: q.replaced.sku ?? p.sku,
+        notes: 'حدث أقدم كان في طابور الإعادة لنفس الـ variant وجه حدث أحدث — اتبدّل بالأحدث',
+        extra: { result: 'rejected', stage: 'lookup', ...base, replacedTriggeredAt: q.replaced.triggered_at },
+      });
+    }
+  } else if (qErr) {
+    // الطابور نفسه فشل — فشل واضح + إرجاع الحجز عشان إعادة تسليم نفس الحدث تتعالج
+    await p.releaseNow().catch(() => {});
+    await safeWriteLog(env.DB, {
+      tool: TOOL_NAME, type: 'wp_update_failed', sku: p.sku, valueAfter: after,
+      notes: `${entry.notes || 'الموقع رفض'} — وفشل حفظ الحدث في طابور الإعادة: ${qErr.message || qErr}`,
+      extra: { result: 'error', stage: 'write', origin: 'webhook', ...base, claimReleased: !!p.claimed },
+    });
+  } else {
+    await safeWriteLog(env.DB, {
+      tool: TOOL_NAME, type: 'stale_event_skipped', sku: p.sku,
+      notes: 'فيه حدث أحدث لنفس الـ variant متخزّن في طابور الإعادة — الحدث ده أقدم، تم التجاهل',
+      extra: { result: 'rejected', stage: 'lookup', ...base },
+    });
+  }
 }
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -1217,6 +1527,7 @@ async function prepareVariant(env, variant, ctx) {
     pending: {
       variantId, sku, wordpressVariationId, regularPrice, salePrice,
       shopifyPrice, shopifyCompare, diff, webhookId, eventId,
+      claimed: claimTaken, triggeredAt: triggeredAt || null,   // للطابور (v1.6.0)
       log, release, wasLogged: () => logged,
     },
   };
@@ -1284,6 +1595,21 @@ async function flushBatch(env, pendingList) {
           outcomes[i] = 'deferred';
         }
         return { outcomes, rateLimited: true, retryAfterSec: e.retryAfterSec };
+      }
+      if (e instanceof WpUnavailableError) {
+        // 🔴 circuit breaker زي الـ 429: أول 52x/timeout يوقف الدورة (مفيش دفعات تانية على موقع واقع).
+        // القرار (طابور/فشل) عند المنادي: الويبهوك بيحفظ في الطابور، والشاملة بتعيد الصفحة من نفس الـ cursor.
+        for (let i = start; i < n; i++) {
+          const p = pendingList[i];
+          await p.log({
+            type: 'wp_unavailable_queued',
+            notes: `الموقع مش متاح لحظيًا (${e.httpStatus ? 'HTTP ' + e.httpStatus : 'شبكة/timeout'}) — اتوقفت الدورة والحجز اترجّع ولازم الحدث يتعاد`,
+            extra: { result: 'warning', stage: 'write', variantId: p.variantId, wordpressVariationId: p.wordpressVariationId, webhookId: p.webhookId, eventId: p.eventId, httpStatus: e.httpStatus },
+          });
+          await p.release();
+          outcomes[i] = 'deferred';
+        }
+        return { outcomes, rateLimited: true, unavailable: true, retryAfterSec: null };
       }
       // أي خطأ تاني على الدفعة كلها: unexpected_error + إرجاع الحجز، وكمّل للدفعة اللي بعدها
       for (let i = start; i < end; i++) outcomes[i] = await failUnexpected(pendingList[i], `فشل نداء الدفعة: ${e.message || e}`);
