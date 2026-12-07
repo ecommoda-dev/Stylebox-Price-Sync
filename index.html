@@ -561,11 +561,12 @@ body {
 .results-count{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:34px;padding:0 10px;font-family:var(--font-mono);font-size:17px;font-weight:800;color:var(--purple);background:var(--purple-light);border:1.5px solid var(--purple-border);border-radius:var(--radius-sm);}
 .log-stat-chip{font-size:11px;font-weight:600;color:var(--text-secondary);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px 10px;}
 .log-stat-chip strong{color:var(--text-primary);font-family:var(--font-mono);}
-.act-btn{display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:var(--radius-sm);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-primary);}
-.act-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
-.act-btn.export:hover{border-color:var(--green);color:var(--green);background:var(--green-light);}
+.act-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius-sm);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;border:1px solid var(--green-border);color:var(--green);background:var(--green-light);}
+.act-btn:hover:not(:disabled){background:var(--green);color:var(--on-accent);}
 .act-btn:disabled{opacity:.5;cursor:not-allowed;}
-.act-btn.danger:hover{border-color:var(--red);color:var(--red);background:var(--red-light);}
+/* زرار الخطر (مسح السجلات) — أحمر دايمًا، ويتفعّل بعد التحديد بس */
+.act-btn.danger{border-color:var(--red-border);color:var(--red);background:var(--red-light);}
+.act-btn.danger:hover:not(:disabled){background:var(--red);color:var(--on-accent);border-color:var(--red);}
 .sel-col{width:34px;padding-inline:6px !important;}
 .sel-col input{width:15px;height:15px;cursor:pointer;accent-color:var(--accent);}
 .data-table tbody tr.row-selected{background:var(--accent-light);}
@@ -785,7 +786,17 @@ body.col-resizing { user-select: none; cursor: col-resize; }
       <!-- Latest version — blue badge (النص من TOOL_VERSION) -->
       <div class="cl-version-block">
           <div class="cl-version-row">
-            <span class="cl-ver-badge" id="clLatestBadge">v1.7.0</span>
+            <span class="cl-ver-badge" id="clLatestBadge">v1.8.0</span>
+            <span class="cl-ver-date">07-12-2026</span>
+          </div>
+          <ul class="cl-items">
+            <li class="cl-item"><span class="cl-tag change">تغيير</span><span>زرارين المسح (المحدد · كل المطابق للفلاتر) بقوا زرار واحد <b>🚨 مسح السجلات</b> بثيم أحمر، مقفول لحد ما تحدد صف. التأكيد بالعدد والمسح نهائي. <b>«مسح كل المطابق للفلاتر» اتشال من الواجهة</b> (الـ Worker لسه بيدعمه).</span></li>
+            <li class="cl-item"><span class="cl-tag change">تغيير</span><span>زرار التصدير بقى <b>⬇ تصدير XLSX</b> فقط، وزراره والتحديث بنفس لون وتصميم مزامنة المخزون — شاشة السجل متطابقة في الأداتين. لا تغيير في الـ Worker.</span></li>
+          </ul>
+        </div>
+        <div class="cl-version-block">
+          <div class="cl-version-row">
+            <span class="cl-ver-badge">v1.7.0</span>
             <span class="cl-ver-date">07-12-2026</span>
           </div>
           <ul class="cl-items">
@@ -952,7 +963,7 @@ body.col-resizing { user-select: none; cursor: col-resize; }
             <li><code>checkWorkerVersion</code> — تحذير لو نسخة الـ Worker أقدم من <code>MIN_WORKER_VERSION</code></li>
             <li><code>§LOG-JS::multiSelect</code> — فلاتر الاختيار المتعدد + chips</li>
             <li><code>§LOG-JS::sort</code> — الترتيب على رأس العمود (٣ حالات) بيتبعت للـ Worker</li>
-            <li><code>§LOG-JS::delete</code> — اختيار صفوف + مسح المحدد / مسح كل المطابق للفلاتر (تأكيد بالأرقام + قفل أثناء العملية)</li>
+            <li><code>§LOG-JS::delete</code> — اختيار صفوف + «🚨 مسح السجلات» (المحدد بس) (تأكيد بالأرقام + قفل أثناء العملية)</li>
             <li><code>§LOG-JS::render</code> — جدول السجل + بادج النتيجة من <code>extra.result</code></li>
             <li><code>§SHELL-JS::askConfirm</code> — تأكيد بيوصف الأثر قبل أي كتابة</li>
             <li><code>§SHELL-JS::updateLock</code> — قفل الأزرار أثناء المزامنة الشاملة</li>
@@ -1218,12 +1229,10 @@ body.col-resizing { user-select: none; cursor: col-resize; }
       <div class="tbl-bar-left">
         <button class="clear-btn inactive" id="clearAllBtn" onclick="event.stopPropagation(); clearLogFilters();">✕ مسح كل الفلاتر</button>
         <button class="act-btn" onclick="event.stopPropagation(); reloadLogFromFirstPage();">↺ تحديث</button>
-        <button class="act-btn export" id="logExportBtn"
-          onclick="event.stopPropagation(); exportLogXLSX();">⬇ تصدير المطابق للفلاتر .xlsx</button>
-        <button class="act-btn danger" id="logDeleteSelBtn" disabled
-          onclick="event.stopPropagation(); deleteSelectedLogs();">🗑 مسح المحدد (0)</button>
-        <button class="act-btn danger" id="logDeleteAllBtn" disabled
-          onclick="event.stopPropagation(); deleteMatchingLogs();">🗑 مسح كل المطابق للفلاتر</button>
+        <button class="act-btn" id="logExportBtn"
+          onclick="event.stopPropagation(); exportLogXLSX();">⬇ تصدير XLSX</button>
+        <button class="act-btn danger" id="logDeleteBtn" disabled
+          onclick="event.stopPropagation(); deleteSelectedLogs();">🚨 مسح السجلات</button>
       </div>
     </div>
 
@@ -1284,7 +1293,7 @@ body.col-resizing { user-select: none; cursor: col-resize; }
 // ── Config ────────────────────────────────────────────────────
 // نسخة الواجهة — مصدر **واحد** بيملّي زرار الهيدر وبادج الـ Changelog عن طريق
 // renderVersionUI(). (نص النسخة في شاشة الدخول — Standards #24 — لسه مطلوب.)
-const TOOL_VERSION = '1.7.0';
+const TOOL_VERSION = '1.8.0';
 
 // عدد الـ variants في صفحة المزامنة الشاملة — **للعرض في نافذة التأكيد بس**.
 // السلطة الحقيقية BULK_SYNC_PAGE_SIZE في الـ Worker؛ لو اتغيّرت هناك، الرقم
@@ -1657,12 +1666,11 @@ async function loadRetryQueue() {
   }
 }
 
-// ── Init ──────────────────────────────────────────────────────
-renderVersionUI();
-updateSettingsBtn();
-updateLoginSettingsBtn(); // defined in 22_login-screen.html block
-loadEmployeesList();       // defined in 22_login-screen.html block
-checkWorkerVersion();      // بيسكت لو الإعدادات لسه مش مضبوطة (بند ٢٩)
+// ── Init ── اتنقل لآخر السكربت (بعد §AUTH-JS و§LOG-JS) ───────────
+// 🔴 loadEmployeesList() بتنادي renderLoginMode() اللي بتكتب في `let loginMode`
+//    (معرّفة تحت في §AUTH-JS) — النداء من هنا كان بيرمي «Cannot access 'loginMode'
+//    before initialization» لما الإعدادات تكون ناقصة (جهاز جديد)، ويوقّف باقي
+//    السكربت بما فيه initLogFilters().
 // ⚠️ initLogFilters() بتتنادى في **آخر السكربت** مش هنا: هي بتلمس
 //    LOG_TYPE_META و msState وهما `const` في §LOG-JS تحت، و const مش
 //    مرفوعة (TDZ) — النداء من هنا بيرمي ReferenceError ويوقّف كل الـ init.
@@ -2380,6 +2388,7 @@ const LOG_TYPE_META = {
   hmac_failed:             { cls:'log-type-bad',  label:'🔒 فشل HMAC' },
   unexpected_error:        { cls:'log-type-bad',  label:'❌ خطأ غير متوقع' },
   rate_limited:            { cls:'log-type-warn', label:'⏳ مؤجّل — سقف الاستضافة' },
+  logs_deleted:            { cls:'log-type-skip', label:'🗑 مسح سجلات' },
   wp_unavailable_queued:   { cls:'log-type-warn', label:'⏳ مؤجّل — الموقع مش متاح' },
 };
 
@@ -2853,7 +2862,7 @@ function renderLogTable(entries) {
 }
 
 // ══════════════════════════════════════════════════════════════
-// §LOG-JS::delete — مسح المحدد / مسح كل المطابق للفلاتر
+// §LOG-JS::delete — «🚨 مسح السجلات» (بيمسح الصفوف المحددة بس؛ الـ Worker لسه بيدعم mode='filter' بس الواجهة مابتستخدمهوش)
 // 🔴 مفيش تراجع. الـ Worker بيحمي (tool مقفول · login/logout مستثنيين · 409 لو
 //    المطابق فعليًا أكتر من المعروض)، والواجهة بتأكّد بالأرقام وبتقفل أثناء أي عملية.
 // ⚠️ selection بيتمسح مع أي تحميل جديد (صفحة/فلتر/ترتيب) — الصفوف المحددة لازم
@@ -2873,15 +2882,12 @@ function syncLogSelAll() {
 }
 
 function updateLogDeleteBtns() {
-  const sel = document.getElementById('logDeleteSelBtn'), allBtn = document.getElementById('logDeleteAllBtn');
-  if (!sel || !allBtn) return;
-  const busy = logDeleteBusy();
-  sel.textContent = `🗑 مسح المحدد (${logSelected.size.toLocaleString('en-US')})`;
-  sel.disabled    = busy || logSelected.size === 0;
-  allBtn.textContent = logTotalFiltered
-    ? `🗑 مسح كل المطابق للفلاتر (${logTotalFiltered.toLocaleString('en-US')})`
-    : '🗑 مسح كل المطابق للفلاتر';
-  allBtn.disabled = busy || !logTotalFiltered;
+  const btn = document.getElementById('logDeleteBtn');
+  if (!btn) return;
+  btn.textContent = logSelected.size
+    ? `🚨 مسح السجلات (${logSelected.size.toLocaleString('en-US')})`
+    : '🚨 مسح السجلات';
+  btn.disabled = logDeleteBusy() || logSelected.size === 0;   // مقفول لحد ما يتحدد صف
 }
 
 function toggleLogRow(id, on) {
@@ -2917,7 +2923,7 @@ async function deleteSelectedLogs() {
   if (logDeleteBusy() || !currentEmployee || !logSelected.size) return;
   const ids = [...logSelected];
   const ok = await askConfirm({
-    header: '🗑 تأكيد مسح السجلات',
+    header: '🚨 تأكيد مسح السجلات',
     lead: `هتمسح ${ids.length.toLocaleString('en-US')} صف من سجل العمليات:`,
     lines: [
       { text: `🚫 المسح نهائي — مفيش تراجع ولا نسخة احتياطية` },
@@ -2926,22 +2932,7 @@ async function deleteSelectedLogs() {
     okLabel: `تأكيد — امسح ${ids.length.toLocaleString('en-US')} صف`,
   });
   if (!ok) return;
-  await runLogDelete({ mode: 'ids', ids }, 'مسح المحدد');
-}
-
-async function deleteMatchingLogs() {
-  if (logDeleteBusy() || !currentEmployee || !logTotalFiltered || !logLoadedAt) return;
-  const n = logTotalFiltered, noFilters = Object.keys(logLoadedParams).length === 0;
-  const lines = [{ text: '🚫 المسح نهائي — مفيش تراجع ولا نسخة احتياطية' }];
-  if (noFilters) lines.unshift({ text: '⚠️ مفيش أي فلتر شغّال — ده معناه مسح سجل الأداة كله' });
-  lines.push({ text: 'الصفوف اللي اتكتبت بعد تحميل الشاشة دي مش هتتمسح', soft: true });
-  const ok = await askConfirm({
-    header: '🗑 تأكيد مسح كل المطابق للفلاتر',
-    lead: `هتمسح ${n.toLocaleString('en-US')} صف هما اللي ظاهرين في «النتائج» دلوقتي:`,
-    lines, okLabel: `تأكيد — امسح ${n.toLocaleString('en-US')} صف`,
-  });
-  if (!ok) return;
-  await runLogDelete({ mode: 'filter', filters: logLoadedParams, expectedTotal: n, untilTs: logLoadedAt }, 'مسح المطابق للفلاتر');
+  await runLogDelete({ mode: 'ids', ids }, 'مسح السجلات');
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -2950,10 +2941,7 @@ async function deleteMatchingLogs() {
 // ══════════════════════════════════════════════════════════════
 function updateLogExportBtn() {
   const btn = document.getElementById('logExportBtn');
-  if (!btn) return;
-  btn.textContent = logTotalFiltered
-    ? `⬇ تصدير المطابق للفلاتر (${logTotalFiltered.toLocaleString('en-US')}) .xlsx`
-    : '⬇ تصدير المطابق للفلاتر .xlsx';
+  if (btn) btn.textContent = '⬇ تصدير XLSX';   // اسم ثابت — نفس زرار مزامنة المخزون
 }
 
 function clearExportWarn() {
@@ -3038,6 +3026,11 @@ async function exportLogXLSX() {
 
 
 // ── Init (تكملة) — بعد تعريف كل الـ const بتاعة §LOG-JS ─────
+renderVersionUI();
+updateSettingsBtn();
+updateLoginSettingsBtn();
+loadEmployeesList();
+checkWorkerVersion();      // بيسكت لو الإعدادات لسه مش مضبوطة (بند ٢٩)
 initLogFilters();          // قوايم الفلاتر + حالة الأيقونة والترتيب
 
 </script>
