@@ -681,6 +681,38 @@ body {
 .rq-table { width:100%; border-collapse:collapse; font-size:12px; }
 .rq-table th, .rq-table td { padding:6px 8px; border-bottom:1px solid var(--border); text-align:start; }
 .rq-table th { color:var(--text-secondary); font-weight:600; }
+'
+/* ─── فلاتر رأس العمود + القائمة العائمة + مقبض العرض (data-table-standard §2/§9ب) ─── */
+.chips-wrap { padding: 0 14px; display: flex; flex-direction: column; gap: 6px; }
+.chips-wrap:has(.ms-chip) { padding: 10px 14px; }
+.tbl-scroll { max-height: 70vh; overflow: auto; }
+.data-table thead th { position: sticky; top: 0; z-index: 5; }
+.th-in { display: inline-flex; align-items: center; gap: 5px; }
+.th-label { cursor: pointer; user-select: none; padding: 2px 4px; border-radius: 5px; transition: background .12s, color .12s; }
+.th-label:hover, th.sorted .th-label { background: var(--accent-light); color: var(--accent-dark); }
+.sortable-th:hover, .sortable-th.sorted { background: var(--surface-2); color: var(--text-secondary); }
+.th-flt { min-width: 22px; height: 22px; padding: 0 3px; border: 1px solid transparent; border-radius: 6px; background: transparent;
+  color: var(--text-muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 800; }
+.th-flt svg { width: 14px; height: 14px; }
+.th-flt:hover { background: var(--accent-light); color: var(--accent); }
+th.flt-on .th-flt { background: var(--accent-light); border-color: var(--accent-border); color: var(--accent); }
+.data-table thead th { position: sticky; }
+.col-rs { position: absolute; inset-block: 0; inset-inline-end: 0; width: 6px; cursor: col-resize; }
+.col-rs:hover, body.col-resizing .col-rs { background: var(--accent-border); }
+body.col-resizing { user-select: none; cursor: col-resize; }
+.pop { position: fixed; z-index: 200; min-width: 220px; max-width: 300px; background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.16); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.pop-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pop-count { font-size: 11px; color: var(--text-muted); }
+.pop .clear-btn { height: 30px; padding: 4px 10px; font-size: 12px; }
+.pop-input { width: 100%; padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font: inherit; font-size: 12.5px; background: var(--surface); color: var(--text-primary); }
+.pop-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; }
+.pop-item { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 6px; cursor: pointer; font-size: 12.5px; text-align: start; }
+.pop-item:hover { background: var(--surface-2); }
+.pop-item.checked { background: var(--accent-light); color: var(--accent-dark); font-weight: 600; }
+.pop-empty { padding: 12px; text-align: center; color: var(--text-muted); font-size: 12px; }
+.pop-dates { display: flex; gap: 8px; }
+.pop-dates label { flex: 1; font-size: 11px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 3px; }
 </style>
 
 <!-- ══ HTML ══════════════════════════════════════════════════════ -->
@@ -753,7 +785,16 @@ body {
       <!-- Latest version — blue badge (النص من TOOL_VERSION) -->
       <div class="cl-version-block">
           <div class="cl-version-row">
-            <span class="cl-ver-badge" id="clLatestBadge">v1.6.0</span>
+            <span class="cl-ver-badge" id="clLatestBadge">v1.7.0</span>
+            <span class="cl-ver-date">07-12-2026</span>
+          </div>
+          <ul class="cl-items">
+            <li class="cl-item"><span class="cl-tag change">تغيير</span><span>شاشة السجل بالمعيار الجديد: <b>الفلاتر في رأس كل عمود</b> (نوع العملية · الموظف · SKU · الملاحظات · الفترة) بقايمة عائمة، وchips للفلاتر المفعّلة، ورؤوس ثابتة، و<b>سحب عرض أي عمود</b>. المسح والتصدير بنفس الفلاتر زي ما هم. لا تغيير في الـ Worker.</span></li>
+          </ul>
+        </div>
+        <div class="cl-version-block">
+          <div class="cl-version-row">
+            <span class="cl-ver-badge">v1.6.0</span>
             <span class="cl-ver-date">07-12-2026</span>
           </div>
           <ul class="cl-items">
@@ -1158,137 +1199,11 @@ body {
   <div class="unified-section">
 
     <!-- ─── هيدر الفلاتر: سهم الطي أول عنصر أقصى اليمين، وأيقونة بدون نص ─── -->
-    <div class="flt-header" onclick="toggleLogFilters()">
-      <div class="flt-header-right">
-        <span class="flt-toggle open" id="fltToggleIcon">▲</span>
-        <svg class="flt-icon" id="fltIcon" viewBox="0 0 36 24" fill="none"
-             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="2 3 13 3 8.3 10.2 8.3 19 6.7 19 6.7 10.2 2 3"></polygon>
-          <line x1="18" y1="5"  x2="33" y2="5"></line>
-          <line x1="18" y1="11" x2="29" y2="11"></line>
-          <line x1="18" y1="17" x2="25" y2="17"></line>
-        </svg>
-      </div>
-      <button class="clear-btn inactive" id="clearAllBtn"
-        onclick="event.stopPropagation(); clearLogFilters();">✕ مسح كل الفلاتر</button>
-    </div>
-
-    <div class="flt-body" id="logFiltersBody">
-
-      <!-- صف ١ — فلاتر الاختيار المتعدد (ممنوع select قيمة واحدة في أي جدول) -->
-      <div class="flt-row">
-        <div class="flt-g">
-          <span class="flt-lbl">نوع العملية</span>
-          <div class="ms-wrap" id="msWrap-type">
-            <button class="ms-btn" id="msBtn-type" data-default-label="كل العمليات" onclick="msToggle('type')">
-              <span id="msBtnLabel-type">كل العمليات</span>
-              <span class="ms-arrow">▾</span>
-            </button>
-            <div class="ms-menu" id="msMenu-type">
-              <div class="ms-ftr-top">
-                <button class="ms-ftr-clear" onclick="msClear('type')">مسح الاختيار</button>
-                <span class="ms-ftr-count" id="msFtrCount-type"></span>
-              </div>
-              <div class="ms-selectall-row" onclick="msToggleSelectAll('type')">
-                <input type="checkbox" id="msSelectAll-type"
-                  onclick="event.stopPropagation()" onchange="msToggleSelectAll('type', this.checked)">
-                <span id="msSelectAllLabel-type">تحديد الكل</span>
-              </div>
-              <div class="ms-list" id="msList-type"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="flt-g">
-          <span class="flt-lbl">الموظف</span>
-          <div class="ms-wrap" id="msWrap-emp">
-            <button class="ms-btn" id="msBtn-emp" data-default-label="كل الموظفين" onclick="msToggle('emp')">
-              <span id="msBtnLabel-emp">كل الموظفين</span>
-              <span class="ms-arrow">▾</span>
-            </button>
-            <div class="ms-menu" id="msMenu-emp">
-              <div class="ms-ftr-top">
-                <button class="ms-ftr-clear" onclick="msClear('emp')">مسح الاختيار</button>
-                <span class="ms-ftr-count" id="msFtrCount-emp"></span>
-              </div>
-              <div class="ms-selectall-row" onclick="msToggleSelectAll('emp')">
-                <input type="checkbox" id="msSelectAll-emp"
-                  onclick="event.stopPropagation()" onchange="msToggleSelectAll('emp', this.checked)">
-                <span id="msSelectAllLabel-emp">تحديد الكل</span>
-              </div>
-              <div class="ms-list" id="msList-emp"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- صف ٢ — بحث ← فترة سريعة ← من ← إلى (الترتيب إلزامي) -->
-      <div class="flt-row">
-        <div class="flt-g" style="flex:1;min-width:180px;">
-          <span class="flt-lbl">بحث بالـ SKU</span>
-          <div class="search-wrap">
-            <input type="text" class="search-input" id="logSearch" oninput="onLogSearchInput(this)" />
-            <span class="search-icon">🔍</span>
-          </div>
-        </div>
-        <div class="flt-g" style="flex:1;min-width:180px;">
-          <span class="flt-lbl">بحث في الملحوظات</span>
-          <div class="search-wrap">
-            <input type="text" class="search-input" id="logSearchNotes" oninput="onLogSearchInput(this)" />
-            <span class="search-icon">🔍</span>
-          </div>
-        </div>
-        <div class="flt-g">
-          <span class="flt-lbl">فترة سريعة</span>
-          <div class="log-preset-wrap" id="logPresetWrap">
-            <button class="log-preset-btn" id="logPresetBtn" onclick="togglePresetMenu(event)">
-              <span id="logPresetLabel">⚡ اختار فترة</span><span class="pr-arrow">▾</span>
-            </button>
-            <div class="log-preset-menu" id="logPresetMenu">
-              <!-- "مسح الاختيار" إلزامي جوّه القائمة — بيرجّع لحالة بلا فلتر تاريخ -->
-              <div class="log-preset-item log-preset-clear" onclick="resetDateFilter(true)">
-                <span>✕ مسح الاختيار</span>
-              </div>
-              <div class="log-preset-sep"></div>
-              <div class="log-preset-item" data-preset="today"       onclick="applyPreset('today')">      <span>اليوم</span>        <span class="pr-check">✓</span></div>
-              <div class="log-preset-item" data-preset="yesterday"   onclick="applyPreset('yesterday')">  <span>أمس</span>          <span class="pr-check">✓</span></div>
-              <div class="log-preset-sep"></div>
-              <div class="log-preset-item" data-preset="last3"       onclick="applyPreset('last3')">      <span>آخر 3 أيام</span>   <span class="pr-check">✓</span></div>
-              <div class="log-preset-item" data-preset="last7"       onclick="applyPreset('last7')">      <span>آخر 7 أيام</span>   <span class="pr-check">✓</span></div>
-              <div class="log-preset-item" data-preset="last30"      onclick="applyPreset('last30')">     <span>آخر 30 يوم</span>   <span class="pr-check">✓</span></div>
-              <div class="log-preset-item" data-preset="last90"      onclick="applyPreset('last90')">     <span>آخر 90 يوم</span>   <span class="pr-check">✓</span></div>
-              <div class="log-preset-sep"></div>
-              <div class="log-preset-item" data-preset="thisMonth"   onclick="applyPreset('thisMonth')">  <span>الشهر الحالي</span>  <span class="pr-check">✓</span></div>
-              <div class="log-preset-item" data-preset="lastMonth"   onclick="applyPreset('lastMonth')">  <span>الشهر السابق</span>  <span class="pr-check">✓</span></div>
-              <div class="log-preset-item" data-preset="thisQuarter" onclick="applyPreset('thisQuarter')"><span>الربع الحالي</span>  <span class="pr-check">✓</span></div>
-              <div class="log-preset-sep"></div>
-              <div class="log-preset-item" data-preset="thisYear"    onclick="applyPreset('thisYear')">   <span>العام الحالي</span>  <span class="pr-check">✓</span></div>
-              <div class="log-preset-item" data-preset="lastYear"    onclick="applyPreset('lastYear')">   <span>العام السابق</span>  <span class="pr-check">✓</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="flt-g">
-          <span class="flt-lbl">من تاريخ</span>
-          <div class="log-date-wrap">
-            <input type="date" id="logFilterDateFrom" class="empty"
-              onchange="onLogDateChange(this)" onclick="this.showPicker&&this.showPicker();" />
-          </div>
-        </div>
-        <div class="flt-g">
-          <span class="flt-lbl">إلى تاريخ</span>
-          <div class="log-date-wrap">
-            <input type="date" id="logFilterDateTo" class="empty"
-              onchange="onLogDateChange(this)" onclick="this.showPicker&&this.showPicker();" />
-          </div>
-        </div>
-      </div>
-
-      <!-- صف ٣ — Chips: سطر منفصل لكل فلتر -->
-      <div class="ms-chips-row" id="chipsRow-type"></div>
-      <div class="ms-chips-row" id="chipsRow-emp"></div>
-    </div>
-
-    <div class="section-divider"></div>
+    <!-- الفلاتر في رؤوس الأعمدة (th-flt) — الحالة في inputs مخفية -->
+    <input type="hidden" id="logSearch">
+    <input type="hidden" id="logSearchNotes">
+    <input type="hidden" id="logFilterDateFrom">
+    <input type="hidden" id="logFilterDateTo">
 
     <!-- ─── صف الجدول: النتائج + الأكشنز (كل زرار فيه stopPropagation) ─── -->
     <div class="tbl-bar" onclick="toggleLogTable()">
@@ -1301,6 +1216,7 @@ body {
         <div class="log-stat-chip">إجمالي السجل: <strong id="logTotalCount">—</strong></div>
       </div>
       <div class="tbl-bar-left">
+        <button class="clear-btn inactive" id="clearAllBtn" onclick="event.stopPropagation(); clearLogFilters();">✕ مسح كل الفلاتر</button>
         <button class="act-btn" onclick="event.stopPropagation(); reloadLogFromFirstPage();">↺ تحديث</button>
         <button class="act-btn export" id="logExportBtn"
           onclick="event.stopPropagation(); exportLogXLSX();">⬇ تصدير المطابق للفلاتر .xlsx</button>
@@ -1314,6 +1230,14 @@ body {
     <!-- بانر التصدير المقصوص — ثابت، بيتمسح مع أي تغيير في الفلاتر -->
     <div id="logExportWarn" class="export-warn" style="display:none;"></div>
 
+    <div class="chips-wrap">
+      <div class="ms-chips-row" id="chipsRow-type"></div>
+      <div class="ms-chips-row" id="chipsRow-emp"></div>
+      <div class="ms-chips-row" id="chipsRow-search"></div>
+      <div class="ms-chips-row" id="chipsRow-notes"></div>
+      <div class="ms-chips-row" id="chipsRow-date"></div>
+    </div>
+
     <div class="tbl-body-wrap" id="logTableWrap">
       <div class="tbl-scroll">
         <table class="data-table" id="logTable">
@@ -1321,14 +1245,14 @@ body {
             <tr>
               <th class="sel-col"><input type="checkbox" id="logSelAll" onchange="toggleLogSelectAll(this.checked)"></th>
               <!-- ⚠️ data-sort-key لازم يطابق LOG_SORT_COLUMNS في الـ Worker حرفيًا -->
-              <th class="sortable-th" data-sort-key="date"     onclick="toggleLogSort('date')">التاريخ<span class="sort-icon" data-sort-key="date"></span></th>
-              <th class="sortable-th" data-sort-key="time"     onclick="toggleLogSort('time')">الوقت<span class="sort-icon" data-sort-key="time"></span></th>
-              <th class="sortable-th" data-sort-key="employee" onclick="toggleLogSort('employee')">الموظف<span class="sort-icon" data-sort-key="employee"></span></th>
-              <th class="sortable-th" data-sort-key="type"     onclick="toggleLogSort('type')">نوع العملية<span class="sort-icon" data-sort-key="type"></span></th>
-              <th class="sortable-th" data-sort-key="sku"      onclick="toggleLogSort('sku')">SKU<span class="sort-icon" data-sort-key="sku"></span></th>
-              <th class="sortable-th" data-sort-key="result"   onclick="toggleLogSort('result')">النتيجة<span class="sort-icon" data-sort-key="result"></span></th>
-              <th>السعر قبل ← بعد</th>
-              <th>ملاحظات</th>
+              <th class="sortable-th" data-sort-key="date" data-fk="date"><div class="th-in"><span class="th-label" onclick="toggleLogSort('date')">التاريخ<span class="sort-icon" data-sort-key="date"></span></span><button class="th-flt" data-flt="date" aria-label="فلتر التاريخ" onclick="event.stopPropagation(); openPop('date', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 4 21 4 14 12.5 14 20 10 18 10 12.5 3 4"></polygon></svg><b class="th-cnt"></b></button></div><span class="col-rs" aria-hidden="true"></span></th>
+              <th class="sortable-th" data-sort-key="time"><div class="th-in"><span class="th-label" onclick="toggleLogSort('time')">الوقت<span class="sort-icon" data-sort-key="time"></span></span></div><span class="col-rs" aria-hidden="true"></span></th>
+              <th class="sortable-th" data-sort-key="employee" data-fk="emp"><div class="th-in"><span class="th-label" onclick="toggleLogSort('employee')">الموظف<span class="sort-icon" data-sort-key="employee"></span></span><button class="th-flt" data-flt="emp" aria-label="فلتر الموظف" onclick="event.stopPropagation(); openPop('emp', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 4 21 4 14 12.5 14 20 10 18 10 12.5 3 4"></polygon></svg><b class="th-cnt"></b></button></div><span class="col-rs" aria-hidden="true"></span></th>
+              <th class="sortable-th" data-sort-key="type" data-fk="type"><div class="th-in"><span class="th-label" onclick="toggleLogSort('type')">نوع العملية<span class="sort-icon" data-sort-key="type"></span></span><button class="th-flt" data-flt="type" aria-label="فلتر نوع العملية" onclick="event.stopPropagation(); openPop('type', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 4 21 4 14 12.5 14 20 10 18 10 12.5 3 4"></polygon></svg><b class="th-cnt"></b></button></div><span class="col-rs" aria-hidden="true"></span></th>
+              <th class="sortable-th" data-sort-key="sku" data-fk="search"><div class="th-in"><span class="th-label" onclick="toggleLogSort('sku')">SKU<span class="sort-icon" data-sort-key="sku"></span></span><button class="th-flt" data-flt="search" aria-label="فلتر SKU" onclick="event.stopPropagation(); openPop('search', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 4 21 4 14 12.5 14 20 10 18 10 12.5 3 4"></polygon></svg><b class="th-cnt"></b></button></div><span class="col-rs" aria-hidden="true"></span></th>
+              <th class="sortable-th" data-sort-key="result"><div class="th-in"><span class="th-label" onclick="toggleLogSort('result')">النتيجة<span class="sort-icon" data-sort-key="result"></span></span></div><span class="col-rs" aria-hidden="true"></span></th>
+              <th>السعر قبل ← بعد<span class="col-rs" aria-hidden="true"></span></th>
+              <th data-fk="notes">ملاحظات<div class="th-in"><button class="th-flt" data-flt="notes" aria-label="فلتر ملاحظات" onclick="event.stopPropagation(); openPop('notes', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 4 21 4 14 12.5 14 20 10 18 10 12.5 3 4"></polygon></svg><b class="th-cnt"></b></button></div><span class="col-rs" aria-hidden="true"></span></th>
             </tr>
           </thead>
           <tbody id="logTableBody">
@@ -1360,7 +1284,7 @@ body {
 // ── Config ────────────────────────────────────────────────────
 // نسخة الواجهة — مصدر **واحد** بيملّي زرار الهيدر وبادج الـ Changelog عن طريق
 // renderVersionUI(). (نص النسخة في شاشة الدخول — Standards #24 — لسه مطلوب.)
-const TOOL_VERSION = '1.6.0';
+const TOOL_VERSION = '1.7.0';
 
 // عدد الـ variants في صفحة المزامنة الشاملة — **للعرض في نافذة التأكيد بس**.
 // السلطة الحقيقية BULK_SYNC_PAGE_SIZE في الـ Worker؛ لو اتغيّرت هناك، الرقم
@@ -2431,7 +2355,6 @@ let logTotalAll      = 0;     // إجمالي السجل بلا أي فلتر (�
 let logTotalFiltered = 0;     // المطابق للفلاتر الحالية (من السيرفر)
 let logCurrentPage   = 1;
 let logDebounce      = null;
-let logFiltersOpen   = true;
 let logTableOpen     = true;
 let activePreset     = '';
 let dateFrom         = null;
@@ -2489,11 +2412,6 @@ function switchMainTab(tab) {
 }
 
 // ── الطي: الفلاتر والجدول، الاتنين مفتوحين افتراضيًا ─────────
-function toggleLogFilters() {
-  logFiltersOpen = !logFiltersOpen;
-  document.getElementById('logFiltersBody').classList.toggle('collapsed', !logFiltersOpen);
-  document.getElementById('fltToggleIcon').classList.toggle('open', logFiltersOpen);
-}
 function toggleLogTable() {
   logTableOpen = !logTableOpen;
   document.getElementById('logTableWrap').classList.toggle('collapsed', !logTableOpen);
@@ -2511,129 +2429,170 @@ function initLogFilters() {
   renderChips();
   updateFilterIconState();
   updateSortHeaderUI();
+  initColResize();
 }
 
 // ══════════════════════════════════════════════════════════════
-// §LOG-JS::multiSelect — كومبوننت الاختيار المتعدد
-// ⚠️ ممنوع <select> قيمة واحدة في أي شاشة فيها جدول (Standards #21)
+// §LOG-JS::multiSelect — فلاتر في رأس العمود (data-table-standard §2)
+// ⚠️ ممنوع <select> قيمة واحدة في أي شاشة فيها جدول (Standards #21).
+// الحالة: msState.{type,emp}.selected · #logSearch / #logSearchNotes (hidden) · dateFrom/dateTo (+ #logFilterDateFrom/To hidden).
+// القائمة العائمة (.pop) بتتبني على body بـ position:fixed — ممنوع جوّه الجدول (سكرول داخلي بيقصّها).
 // ══════════════════════════════════════════════════════════════
 const msState = {
   type: { items: [], selected: new Set(), search: '' },
   emp:  { items: [], selected: new Set(), search: '' },
 };
-const filterLabels = { type: 'نوع العملية', emp: 'الموظف' };
+const filterLabels = { type: 'نوع العملية', emp: 'الموظف', search: 'SKU', notes: 'ملاحظات', date: 'الفترة' };
+const SEARCH_IDS = { search: 'logSearch', notes: 'logSearchNotes' };
+const SEARCH_MIN = 10;   // بحث داخل قايمة القيم من ١٠ عناصر
 
-function msRenderList(key) {
-  const st = msState[key];
-  const listEl = document.getElementById(`msList-${key}`);
-  const q = st.search.trim().toLowerCase();
-  const visible = q ? st.items.filter(it => it.label.toLowerCase().includes(q)) : st.items;
-
-  listEl.innerHTML = !visible.length
-    ? '<div class="ms-empty">لا توجد نتائج مطابقة</div>'
-    : visible.map(it => {
-        const checked = st.selected.has(it.value);
-        return `<div class="ms-item ${checked ? 'checked' : ''}" onclick="msToggleItem('${esc(key)}','${esc(it.value)}')">
-          <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); msToggleItem('${esc(key)}','${esc(it.value)}')">
-          <span class="ms-item-label">${esc(it.label)}</span>
-        </div>`;
-      }).join('');
-
-  const allVisibleChecked = visible.length > 0 && visible.every(it => st.selected.has(it.value));
-  const sa = document.getElementById(`msSelectAll-${key}`);
-  if (sa) sa.checked = allVisibleChecked;
-  msUpdateButtonLabel(key);
-  const cnt = document.getElementById(`msFtrCount-${key}`);
-  if (cnt) cnt.textContent = `${st.selected.size} مختار`;
+// قيمة جوّه string literal في onclick="..." — بتهرّب \ و ' و "
+function jsAttr(v) {
+  return String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 }
 
-function msUpdateButtonLabel(key) {
-  const st = msState[key];
-  const btn = document.getElementById(`msBtn-${key}`);
-  const lbl = document.getElementById(`msBtnLabel-${key}`);
-  const n = st.selected.size;
-  btn.classList.toggle('has-selection', n > 0);
-  if (n === 0) lbl.textContent = btn.dataset.defaultLabel || 'الكل';
-  else if (n === 1) {
-    const it = st.items.find(i => i.value === [...st.selected][0]);
-    lbl.textContent = it ? it.label : [...st.selected][0];
-  } else lbl.innerHTML = `${n} محددين <span class="ms-count">${n}</span>`;
+let popEl = null, popKey = null, popAnchor = null;
+function closePop() { if (popEl) popEl.remove(); popEl = null; popKey = null; popAnchor = null; }
+function openPop(key, btn) {
+  if (popKey === key) { closePop(); return; }   // نفس الأيقونة تاني = قفل
+  closePop();
+  popKey = key; popAnchor = btn;
+  popEl = document.createElement('div');
+  popEl.className = 'pop';
+  document.body.appendChild(popEl);
+  renderPop(true); placePop();
+}
+function placePop() {
+  if (!popEl || !popAnchor) return;
+  const r = popAnchor.getBoundingClientRect(), w = popEl.offsetWidth;
+  const left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+  popEl.style.top = (r.bottom + 6) + 'px';
+  popEl.style.left = left + 'px';
+}
+function popClearBtn(fn) { return `<button class="clear-btn" onclick="${fn}">✕ مسح الاختيار</button>`; }
+function renderPop(full) {
+  if (!popEl) return;
+  const key = popKey;
+  if (msState[key]) {
+    const st = msState[key], q = st.search.trim().toLowerCase();
+    const visible = q ? st.items.filter(it => it.label.toLowerCase().includes(q)) : st.items;
+    const list = visible.length ? visible.map(it => {
+      const v = jsAttr(it.value), on = st.selected.has(it.value);
+      return `<div class="pop-item ${on ? 'checked' : ''}" onclick="msToggleItem('${key}','${v}')">
+        <input type="checkbox" ${on ? 'checked' : ''} onclick="event.stopPropagation(); msToggleItem('${key}','${v}')">
+        <span>${esc(it.label)}</span></div>`;
+    }).join('') : '<div class="pop-empty">لا توجد عناصر</div>';
+    if (full) {
+      popEl.innerHTML = `<div class="pop-top">${popClearBtn(`msClear('${key}')`)}<span class="pop-count" id="popCount"></span></div>`
+        + (st.items.length >= SEARCH_MIN ? `<input class="pop-input" data-q placeholder="بحث..." oninput="msSearch('${key}', this.value)">` : '')
+        + '<div class="pop-list" id="popList"></div>';
+    }
+    document.getElementById('popList').innerHTML = list;
+    document.getElementById('popCount').textContent = `${st.selected.size} مختار`;
+  } else if (SEARCH_IDS[key]) {
+    if (full) {
+      popEl.innerHTML = `<div class="pop-top">${popClearBtn(`clearLogSearch('${key}')`)}</div>
+        <input class="pop-input" id="popSearch" data-q placeholder="${key === 'search' ? 'SKU...' : 'ملاحظات...'}" oninput="popSearchInput('${key}', this)">`;
+      const el = document.getElementById('popSearch');
+      el.value = document.getElementById(SEARCH_IDS[key]).value; setTimeout(() => el.focus(), 0);
+    }
+  } else if (key === 'date') {
+    const f = dateFrom || '', t = dateTo || '';
+    popEl.innerHTML = `<div class="pop-top">${popClearBtn('resetDateFilter(true)')}</div>
+      <div class="pop-list">${Object.keys(PRESET_LABELS).map(k =>
+        `<div class="pop-item ${activePreset === k ? 'checked' : ''}" onclick="applyPreset('${k}')"><span>${PRESET_LABELS[k]}</span></div>`).join('')}</div>
+      <div class="pop-dates">
+        <label>من<input type="date" class="pop-input" data-d value="${esc(f)}" onchange="popDateInput('from', this.value)"></label>
+        <label>إلى<input type="date" class="pop-input" data-d value="${esc(t)}" onchange="popDateInput('to', this.value)"></label>
+      </div>`;
+  }
+  placePop();
+}
+function msSearch(key, v) { msState[key].search = v; renderPop(false); }
+function popSearchInput(key, el) {
+  const hidden = document.getElementById(SEARCH_IDS[key]);
+  hidden.value = el.value; onLogSearchInput(hidden); renderChips();
+}
+function clearLogSearch(key) {
+  const hidden = document.getElementById(SEARCH_IDS[key]);
+  hidden.value = ''; onLogSearchInput(hidden); renderChips();
+  const el = document.getElementById('popSearch'); if (el && popKey === key) el.value = '';
+}
+function popDateInput(which, v) {
+  document.getElementById(which === 'from' ? 'logFilterDateFrom' : 'logFilterDateTo').value = v;
+  onLogDateChange();
 }
 
-function msToggle(key) {
-  const menu = document.getElementById(`msMenu-${key}`), btn = document.getElementById(`msBtn-${key}`);
-  const willOpen = !menu.classList.contains('open');
-  Object.keys(msState).forEach(k => {
-    document.getElementById(`msMenu-${k}`).classList.remove('open');
-    document.getElementById(`msBtn-${k}`).classList.remove('open');
-  });
-  if (willOpen) { menu.classList.add('open'); btn.classList.add('open'); }
-}
+document.addEventListener('click', (e) => {
+  if (!document.contains(e.target)) return;   // ← لا تشيله: renderPop بيعيد بناء الـ DOM فالعنصر المضغوط بيتشال قبل ما الحدث يوصل
+  if (!popEl) return;
+  if (popEl.contains(e.target) || e.target.closest('.th-flt')) return;
+  closePop();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closePop(); return; }
+  if (e.key === 'Enter' && popEl && popEl.contains(e.target) && e.target.matches('input[data-q],input[data-d]')) {
+    e.preventDefault(); e.target.blur(); closePop();   // الفلتر بيفضل مطبّق
+  }
+});
+window.addEventListener('resize', placePop);
+window.addEventListener('scroll', (e) => { if (!popEl || popEl.contains(e.target)) return; placePop(); }, true);
 
-// الاختيار **مش** بيقفل القائمة — المستخدم بيختار كذا عنصر ورا بعض
+function msRenderList(key) { renderPop(false); }   // اسم قديم — بيتنادى من initLogFilters/loadAllEmployees
 function msToggleItem(key, value) {
   const st = msState[key];
   st.selected.has(value) ? st.selected.delete(value) : st.selected.add(value);
-  msRenderList(key); renderChips(); reloadLogFromFirstPage();
+  renderPop(false); renderChips(); onLogFilterChanged();
 }
-
-function msToggleSelectAll(key, forceState) {
-  const st = msState[key];
-  const q = st.search.trim().toLowerCase();
-  const visible = q ? st.items.filter(it => it.label.toLowerCase().includes(q)) : st.items;
-  const allVisibleChecked = visible.length > 0 && visible.every(it => st.selected.has(it.value));
-  const shouldCheck = forceState !== undefined ? forceState : !allVisibleChecked;
-  visible.forEach(it => shouldCheck ? st.selected.add(it.value) : st.selected.delete(it.value));
-  msRenderList(key); renderChips(); reloadLogFromFirstPage();
-}
-
 function msClear(key) {
   msState[key].selected.clear();
-  msRenderList(key); renderChips(); reloadLogFromFirstPage();
+  renderPop(false); renderChips(); onLogFilterChanged();
 }
+function onLogFilterChanged() { updateFilterIconState(); reloadLogFromFirstPage(); }
 
-// 🔴 الحارس الأول **إلزامي** — من غيره القائمة بتتقفل بعد **أول** اختيار:
-//    msRenderList بتعيد بناء innerHTML فالعنصر المضغوط بيتشال من الـ DOM قبل
-//    ما الحدث يوصل هنا، و contains(detached) بترجّع false. (Standards #32)
-document.addEventListener('click', (e) => {
-  if (!document.contains(e.target)) return;   // ← لا تشيله
-  Object.keys(msState).forEach(k => {
-    const wrap = document.getElementById(`msWrap-${k}`);
-    if (wrap && !wrap.contains(e.target)) {
-      document.getElementById(`msMenu-${k}`).classList.remove('open');
-      document.getElementById(`msBtn-${k}`).classList.remove('open');
-    }
-  });
-});
-
-// Chips — سطر منفصل لكل فلتر، واسم الفلتر مرة واحدة في أول السطر
+// ─── §LOG-JS::chips — سطر لكل فلتر، واسم الفلتر مرة واحدة في أوله ───
 function renderChips() {
-  Object.keys(msState).forEach(key => {
-    const row = document.getElementById(`chipsRow-${key}`);
-    if (!row) return;
-    const label = filterLabels[key] || key;
+  ['type', 'emp'].forEach(key => {
     const chips = [...msState[key].selected].map(val => {
       const item = msState[key].items.find(it => it.value === val);
-      const v = item ? item.label : val;
-      return `<span class="ms-chip">${esc(v)}<button onclick="msToggleItem('${esc(key)}','${esc(val)}')">✕</button></span>`;
+      return `<span class="ms-chip">${esc(item ? item.label : val)}<button onclick="msToggleItem('${key}','${jsAttr(val)}')">✕</button></span>`;
     }).join('');
-    row.innerHTML = chips ? `<span class="chips-label">${esc(label)}:</span>${chips}` : '';
+    document.getElementById(`chipsRow-${key}`).innerHTML = chips ? `<span class="chips-label">${esc(filterLabels[key])}:</span>${chips}` : '';
+  });
+  Object.keys(SEARCH_IDS).forEach(key => {
+    const v = document.getElementById(SEARCH_IDS[key]).value.trim();
+    document.getElementById(`chipsRow-${key}`).innerHTML = v
+      ? `<span class="chips-label">${esc(filterLabels[key])}:</span><span class="ms-chip">${esc(v)}<button onclick="clearLogSearch('${key}')">✕</button></span>` : '';
+  });
+  document.getElementById('chipsRow-date').innerHTML = (dateFilterActive && (dateFrom || dateTo))
+    ? `<span class="chips-label">${esc(filterLabels.date)}:</span><span class="ms-chip">${esc(dateFrom || '…')} → ${esc(dateTo || '…')}<button onclick="resetDateFilter(true)">✕</button></span>` : '';
+  updateThState();
+}
+function updateThState() {
+  const on = {
+    type: msState.type.selected.size, emp: msState.emp.selected.size,
+    search: document.getElementById('logSearch').value.trim() ? 1 : 0,
+    notes: document.getElementById('logSearchNotes').value.trim() ? 1 : 0,
+    date: dateFilterActive ? 1 : 0,
+  };
+  document.querySelectorAll('th[data-fk]').forEach(th => {
+    const n = on[th.dataset.fk] || 0;
+    th.classList.toggle('flt-on', n > 0);
+    const c = th.querySelector('.th-cnt'); if (c) c.textContent = n > 1 ? n : (n ? '●' : '');
   });
 }
 
-// ── حالة أيقونة الفلتر وزرار المسح ────────────────────────────
-// 🔴 `!!value` مش `!== null` — الخاصية اللي مش موجودة قيمتها undefined،
-//    و`undefined !== null` بترجع true فالزرار بيفضل مفعّل للأبد.
+// ─── §LOG-JS::filterState ───
+// ⚠️ !!value مش !== null — الخصائص اللي مش موجودة قيمتها undefined، و undefined !== null بترجّع true.
 function anyLogFilterActive() {
-  const msActive = Object.keys(msState).some(k => msState[k].selected.size > 0);
-  const search  = document.getElementById('logSearch').value.trim();
-  const searchN = document.getElementById('logSearchNotes').value.trim();
-  return msActive || !!search || !!searchN || dateFilterActive;
+  return Object.keys(msState).some(k => msState[k].selected.size > 0)
+    || !!document.getElementById('logSearch').value.trim()
+    || !!document.getElementById('logSearchNotes').value.trim()
+    || dateFilterActive;
 }
 function updateFilterIconState() {
-  const active = anyLogFilterActive();
-  document.getElementById('fltIcon').classList.toggle('active', active);
-  document.getElementById('clearAllBtn').classList.toggle('inactive', !active);
+  document.getElementById('clearAllBtn').classList.toggle('inactive', !anyLogFilterActive());
+  updateThState();
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -2645,17 +2604,6 @@ const PRESET_LABELS = {
   thisMonth:'الشهر الحالي',lastMonth:'الشهر السابق',thisQuarter:'الربع الحالي',
   thisYear:'العام الحالي',lastYear:'العام السابق'
 };
-function togglePresetMenu(e) {
-  e.stopPropagation();
-  const menu = document.getElementById('logPresetMenu'), btn = document.getElementById('logPresetBtn');
-  const isOpen = menu.classList.contains('open');
-  menu.classList.toggle('open', !isOpen); btn.classList.toggle('open', !isOpen);
-}
-document.addEventListener('click', () => {
-  document.getElementById('logPresetMenu')?.classList.remove('open');
-  document.getElementById('logPresetBtn')?.classList.remove('open');
-});
-
 // الـ presets بتتبنى على Date في منتصف ليل UTC بيمثّل **يوم القاهرة** التقويمي،
 // فالقراءة لازم تبقى getUTC* — الـ local getters بتزحف اليوم على أي جهاز بإزاحة سالبة.
 function toLocalISO(d) {
@@ -2666,10 +2614,7 @@ function cairoToday() {
   const [y, m, d] = cairoDateStr().split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d));
 }
-
 function applyPreset(preset) {
-  document.getElementById('logPresetMenu').classList.remove('open');
-  document.getElementById('logPresetBtn').classList.remove('open');
   const today = cairoToday();
   let from, to;
   switch (preset) {
@@ -2686,41 +2631,48 @@ function applyPreset(preset) {
     case 'lastYear':  { const y=today.getUTCFullYear()-1; from=new Date(Date.UTC(y,0,1)); to=new Date(Date.UTC(y,11,31)); break; }
     default: return;
   }
-  const fi=document.getElementById('logFilterDateFrom'), ti=document.getElementById('logFilterDateTo');
   dateFrom = toLocalISO(from); dateTo = toLocalISO(to);
-  fi.value = dateFrom; ti.value = dateTo;
-  fi.classList.remove('empty'); ti.classList.remove('empty');
-  dateFilterActive = true;
-  activePreset = preset;
-  document.querySelectorAll('.log-preset-item').forEach(el=>el.classList.toggle('active', el.dataset.preset===preset));
-  document.getElementById('logPresetLabel').textContent = `⚡ ${PRESET_LABELS[preset]}`;
-  document.getElementById('logPresetBtn').classList.add('has-preset');
-  reloadLogFromFirstPage();
+  document.getElementById('logFilterDateFrom').value = dateFrom;
+  document.getElementById('logFilterDateTo').value = dateTo;
+  dateFilterActive = true; activePreset = preset;
+  renderPop(true); renderChips(); onLogFilterChanged();
 }
-
 // الحالة المحايدة = **بلا فلتر تاريخ خالص** (مش "اليوم")
 function resetDateFilter(reload) {
   activePreset = ''; dateFrom = null; dateTo = null; dateFilterActive = false;
-  const fi=document.getElementById('logFilterDateFrom'), ti=document.getElementById('logFilterDateTo');
-  fi.value=''; ti.value=''; fi.classList.add('empty'); ti.classList.add('empty');
-  document.getElementById('logPresetLabel').textContent = '⚡ اختار فترة';
-  document.getElementById('logPresetBtn').classList.remove('has-preset');
-  document.querySelectorAll('.log-preset-item').forEach(el=>el.classList.remove('active'));
-  document.getElementById('logPresetMenu')?.classList.remove('open');
-  if (reload) reloadLogFromFirstPage();
+  document.getElementById('logFilterDateFrom').value = '';
+  document.getElementById('logFilterDateTo').value = '';
+  if (popKey === 'date') renderPop(true);
+  renderChips();
+  if (reload) onLogFilterChanged();
 }
-
-// إدخال تاريخ يدوي بيلغي الفترة السريعة (الاتنين بيمسحوا بعض)
-function onLogDateChange(el) {
-  el.classList.toggle('empty', !el.value);
+// إدخال تاريخ يدوي بيلغي الفترة السريعة
+function onLogDateChange() {
   dateFrom = document.getElementById('logFilterDateFrom').value || null;
   dateTo   = document.getElementById('logFilterDateTo').value   || null;
   dateFilterActive = !!(dateFrom || dateTo);
   activePreset = '';
-  document.querySelectorAll('.log-preset-item').forEach(x=>x.classList.remove('active'));
-  document.getElementById('logPresetLabel').textContent = '⚡ اختار فترة';
-  document.getElementById('logPresetBtn').classList.remove('has-preset');
-  reloadLogFromFirstPage();
+  renderChips(); onLogFilterChanged();
+}
+
+// ─── §LOG-JS::resize — سحب عرض العمود لايف (data-table-standard §9ب) ───
+function initColResize() {
+  const rtl = window.getComputedStyle(document.documentElement).direction === 'rtl';
+  document.querySelectorAll('.data-table thead th .col-rs').forEach(h => {
+    h.addEventListener('mousedown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const th = h.closest('th'), x0 = e.clientX, w0 = th.getBoundingClientRect().width;
+      document.body.classList.add('col-resizing');
+      const move = (ev) => {
+        const dx = rtl ? x0 - ev.clientX : ev.clientX - x0;
+        th.style.width = th.style.minWidth = Math.max(60, Math.round(w0 + dx)) + 'px';
+        placePop();
+      };
+      const up = () => { document.body.classList.remove('col-resizing'); document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+      document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
+    });
+    h.addEventListener('click', e => e.stopPropagation());
+  });
 }
 
 // ══════════════════════════════════════════════════════════════
