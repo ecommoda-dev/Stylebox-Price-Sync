@@ -119,7 +119,9 @@ const BROWSER_GLOBALS = new Set(['window','document','console','localStorage','s
  'requestAnimationFrame','cancelAnimationFrame','ExcelJS','AudioContext','webkitAudioContext','navigator',
  'location','history','Boolean','Symbol','BigInt','structuredClone','queueMicrotask','TextEncoder','btoa','atob',
  'crypto','Element','HTMLElement','Event','CustomEvent','MutationObserver','ResizeObserver','Image','undefined',
- 'NaN','Infinity','globalThis','Function','this','arguments','event']);
+ 'NaN','Infinity','globalThis','Function','this','arguments','event',
+ // محرّك الجدول: معرّف في <script id="eco-table-js"> (منسوخ من المهارة — سلامته بـ sync.mjs --check مش هنا)
+ 'EcoTable']);
 
 // التعريفات: function X · const/let/var X · X = function
 const jsDefined = new Set([
