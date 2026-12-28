@@ -1708,6 +1708,7 @@ body {
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>تاب «سجل العمليات» على محرّك الجدول الموحّد: الفلاتر والترتيب والعدّ والصفحات زي ما هي من السيرفر، وعرض الأعمدة بيتحفظ، وفشل التحميل بيظهر جوّه الجدول بزرار «إعادة المحاولة». التحديد والمسح والتصدير بنفس النداءات بالظبط.</span></li>
           <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>نافذة الإعدادات مابقتش بتطلع برّه الشاشة لما نتيجة «فحص النظام» تطوّل: العنوان و✕ و«حفظ» ثابتين، والجسم بس هو اللي بيتمرر.</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>«فحص النظام» بقى بالعرض الموحّد: ملخص بالعدد فوق، الفشل أولًا، والقيم الطويلة مطوية.</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>زرار الموظف فوق (👤) كان بيفضل «—» بعد الدخول — دلوقتي بيعرض اسم الموظف، وبيرجع «—» بعد الخروج.</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>شاشة الدخول: سطر الوصف الثابت والإرشاد المكرر فوق الخانات اتشالوا، والنص بقى «الرقم السري».</span></li>
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>اختيار سريع في شاشة الدخول: آخر موظفين دخلوا على الجهاز ده بيظهروا كأزرار فوق القايمة — والضغط بيعدّي على نفس تحقق الحساب.</span></li>
           <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>رسالة «الحساب موقوف» و«المستخدم غير موجود» بقت بتظهر فعلًا، والقايمة والكيباد مقفولين لحد ما التحقق يرجع.</span></li>
@@ -2953,6 +2954,7 @@ async function finishLogin(username, displayName) {
   document.getElementById('loginOverlay').classList.add('hidden');
   hideLoginNotice();
   idleStart();                       // §IDLE-JS — يبدأ عدّاد عدم النشاط (60 د)
+  document.getElementById('activeUserBtn').textContent = `👤 ${displayName}`;
   showToast(`أهلاً ${displayName} 👋`, 'success');
   playBeep('success');
 
@@ -2988,6 +2990,7 @@ function performLogout(reason) {
   renderPinSlots();
   renderLoginMode('employee');
   clearLoginAlert();
+  document.getElementById('activeUserBtn').textContent = '👤 —';
 
   // ── CUSTOMIZE: tool-specific reset ──────────────────────────
   // السجل والفلاتر بيتصفّروا — الموظف اللي بعده مايشوفش نتايج اللي قبله
