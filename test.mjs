@@ -470,7 +470,7 @@ suite('١٢. get_config · get_retry_queue · diag · ترتيب الفروع');
   const get = (q, h = { Authorization: 'Bearer worker-secret' }) => worker.fetch(new Request('https://w/?action=' + q, { headers: h }), { ...ENV, DB: db }, ctx);
 
   const cj = await (await get('get_config')).json();
-  check('get_config: version=1.6.0 + retryQueue كل ١٥ دقيقة', cj.version === '1.6.0' && cj.retryQueue?.cron === '15min' && cj.retryQueue?.maxAttempts === 96, JSON.stringify(cj));
+  check('get_config: version=1.7.0 + retryQueue كل ١٥ دقيقة', cj.version === '1.7.0' && cj.retryQueue?.cron === '15min' && cj.retryQueue?.maxAttempts === 96, JSON.stringify(cj));
 
   net.wpBatch = status(429);
   await post(variantPayload(2), { db });
