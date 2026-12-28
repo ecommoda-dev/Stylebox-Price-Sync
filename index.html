@@ -1,12 +1,908 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <!-- skills: html-builder v9.1.1 · constants v6.0.1 — 21-11-2026 -->
+  <!-- skills: html-builder v10.7.0 — 28-12-2026 · constants v6.0.1 — 21-11-2026 -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مزامنة الأسعار — Stylebox — EcomModa</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+<style id="eco-table-css">
+/* ECO-TABLE:css BEGIN v1.0.0 sha:07a6ad4933114e01 — ⛔ منسوخ آليًا من ecommoda-html-builder/assets/eco-table، ممنوع التعديل هنا */
+/* التوكنز: بتقرا توكنز الأداة، ولو ناقصة بتقع على قيمة المعيار — أداة :root بتاعها قديم مايختفيش منها لون في صمت */
+:root{--et-accent:var(--accent,#2563eb);--et-accent-border:var(--accent-border,#bfdbfe);--et-accent-dark:var(--accent-dark,#1d4ed8);--et-accent-light:var(--accent-light,#eff6ff);--et-border:var(--border,#e5e7eb);--et-border-strong:var(--border-strong,#d1d5db);--et-font-mono:var(--font-mono,'Noto Sans Arabic',-apple-system,sans-serif);--et-neutral-dark:var(--neutral-dark,#1a1d27);--et-on-accent:var(--on-accent,#ffffff);--et-purple:var(--purple,#7c3aed);--et-purple-border:var(--purple-border,#c4b5fd);--et-purple-light:var(--purple-light,#f5f3ff);--et-radius:var(--radius,12px);--et-radius-sm:var(--radius-sm,8px);--et-red:var(--red,#dc2626);--et-red-border:var(--red-border,#fca5a5);--et-red-dark:var(--red-dark,#b91c1c);--et-red-light:var(--red-light,#fef2f2);--et-shadow:var(--shadow,0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04));--et-surface:var(--surface,#ffffff);--et-surface-2:var(--surface-2,#f9fafb);--et-surface-hover:var(--surface-hover,#f0f4f8);--et-td-size:var(--td-size,12.5px);--et-td-weight:var(--td-weight,600);--et-text-mid:var(--text-mid,#374151);--et-text-muted:var(--text-muted,#4b5563);--et-text-primary:var(--text-primary,#111827);--et-th-color:var(--th-color,var(--text-mid,#374151));--et-th-size:var(--th-size,12px);--et-th-weight:var(--th-weight,700)}
+.et,.et-pop,.et-tp,.et-tip,.et-w-badge{box-sizing:border-box;color:var(--et-text-primary);font-family:var(--font-body,'Noto Sans Arabic',-apple-system,sans-serif);direction:rtl}
+.et *,.et-pop *,.et-tp *{box-sizing:border-box}
+.et button,.et input,.et-pop button,.et-pop input,.et-tp button{font-family:inherit;margin:0}
+.et button:focus-visible,.et input:focus-visible,.et .et-th-label:focus-visible,.et .et-tbl-toggle:focus-visible,.et-pop button:focus-visible{outline:2px solid var(--et-accent);outline-offset:2px}
+
+/* القسم الموحّد — كارت واحد بدون overflow:hidden */
+.et-unified-section{background:var(--et-surface);border:1px solid var(--et-border);border-radius:var(--et-radius);box-shadow:var(--et-shadow);margin-bottom:16px;min-width:0}
+.et-clear-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--et-radius-sm);font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;height:34px;border:1px solid var(--et-red-border);color:var(--et-red);background:var(--et-red-light)}
+.et-clear-btn:hover{background:var(--et-red);color:var(--et-on-accent);border-color:var(--et-red)}
+.et-clear-btn.et-inactive{border-color:var(--et-border);color:var(--et-text-muted);background:var(--et-surface-2);cursor:not-allowed;opacity:.6}
+.et-clear-btn.et-inactive:hover{background:var(--et-surface-2);color:var(--et-text-muted);border-color:var(--et-border)}
+
+/* مدخلات */
+.et-inp{width:100%;height:36px;border:1.5px solid var(--et-border-strong);border-radius:var(--et-radius-sm);padding:0 11px;font-size:13px;font-weight:600;color:var(--et-text-primary);background:var(--et-surface);outline:none;transition:border-color .15s,background .15s}
+.et-inp:focus{border-color:var(--et-accent);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.et-inp.et-has-value{border-color:var(--et-accent);background:var(--et-accent-light)}
+.et-search-wrap{position:relative}
+.et-search-wrap .et-inp{padding-left:34px}
+.et-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--et-text-muted);pointer-events:none}
+.et-pop{position:fixed;z-index:200;width:268px;max-width:calc(100vw - 16px);background:var(--et-surface);border:1px solid var(--et-border-strong);border-radius:var(--et-radius-sm);box-shadow:0 8px 24px rgba(0,0,0,.16);max-height:72vh;display:flex;flex-direction:column}
+.et-pop.et-wide{width:340px}
+.et-pop-hd{flex-shrink:0;padding:9px 12px;font-weight:800;font-size:12.5px;border-bottom:1px solid var(--et-border);background:var(--et-surface-2);border-radius:var(--et-radius-sm) var(--et-radius-sm) 0 0}
+.et-pop-hd.et-has-act{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:6px}
+.et-pop-body{padding:10px 12px;display:flex;flex-direction:column;gap:9px;overflow:auto;min-height:0}
+.et-pop-srch{padding:8px 10px 0}
+.et-ms-ftr-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--et-border)}
+.et-lnk{border:none;background:none;font-size:12px;font-weight:700;cursor:pointer;color:var(--et-accent)}
+.et-lnk:hover{text-decoration:underline}
+.et-ms-list{overflow:auto;padding:4px}
+.et-ms-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:12.5px;font-weight:600;user-select:none}
+.et-ms-item:hover{background:var(--et-surface-hover)}
+.et-ms-item .et-cb{width:16px;height:16px;border:1.5px solid var(--et-border-strong);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--et-on-accent);flex-shrink:0}
+.et-ms-item.et-on .et-cb{background:var(--et-accent);border-color:var(--et-accent)}
+.et-ms-item.et-on .et-cb::after{content:'✓'}
+.et-ms-cnt{margin-inline-start:auto;font-family:var(--et-font-mono);font-size:11px;font-weight:700;color:var(--et-text-mid);background:var(--et-surface-2);border:1px solid var(--et-border);border-radius:10px;padding:0 7px}
+.et-rng{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.et-rng>div{min-width:0}
+.et-rng label,.et-pop-body label{font-size:11.5px;font-weight:700;color:var(--et-text-mid);display:block;margin-bottom:3px}
+/* حقول التاريخ/الشهر/الوقت: الضغط في أي مكان جوه الصندوق يفتح اللوحة — مؤشر الكاليندر الأصلي ممدود على الصندوق كله (شفاف) والأيقونة مرسومة فوقه */
+.et-dt-wrap{position:relative;min-width:0}
+.et-dt-wrap .et-inp{position:relative;direction:ltr;min-width:0;padding:0 34px 0 10px;font-size:12.5px;cursor:pointer}
+.et-dt-wrap .et-inp::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.et-dt-ico{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--et-text-mid);pointer-events:none}
+.et-sec{display:flex;flex-direction:column;gap:5px}
+.et-pop-body>.et-sec+.et-sec{border-top:1px solid var(--et-border);padding-top:8px}
+.et-sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px}
+.et-sec-t{font-size:11px;font-weight:800;color:var(--et-text-mid)}
+.et-pills{display:grid;gap:5px}
+.et-pills.et-c2{grid-template-columns:repeat(2,1fr)}
+.et-pills.et-c3{grid-template-columns:repeat(3,1fr)}
+.et-pills.et-c4{grid-template-columns:repeat(4,1fr)}
+.et-pills.et-c6{grid-template-columns:repeat(6,1fr)}
+.et-pills button{min-height:28px;min-width:0;padding:2px;border:1px solid var(--et-border);background:var(--et-surface);border-radius:6px;font-size:12px;line-height:1.25;font-weight:600;cursor:pointer;color:var(--et-text-primary);transition:background .12s,border-color .12s}
+.et-pills.et-c4 button{font-size:11.5px}
+.et-pills button:hover{background:var(--et-surface-hover);border-color:var(--et-border-strong)}
+.et-pills button.et-on{background:var(--et-accent-light);border-color:var(--et-accent-border);color:var(--et-accent-dark);font-weight:800}
+.et-yr-step{display:flex;align-items:center;justify-content:center;gap:4px}
+.et-yr-step button{width:24px;height:22px;border:1px solid var(--et-border);background:var(--et-surface);border-radius:5px;cursor:pointer;color:var(--et-text-mid);font-size:14px;line-height:1;font-weight:800}
+.et-yr-step button:hover:not(:disabled){background:var(--et-surface-hover);border-color:var(--et-border-strong)}
+.et-yr-step button:disabled{opacity:.35;cursor:not-allowed}
+.et-yr-step .et-yr-lbl{width:auto;min-width:68px;padding:0 10px;font-family:var(--et-font-mono);font-size:12.5px;font-weight:800;color:var(--et-text-primary)}
+.et-yr-step .et-yr-lbl.et-on{background:var(--et-accent-light);border-color:var(--et-accent-border);color:var(--et-accent-dark)}
+.et-tok-row{display:flex;flex-wrap:wrap;gap:6px}
+.et-tok-row:empty{display:none}
+.et-pop-hd.et-has-act .et-clear-btn{height:26px;padding:2px 9px}
+.et-hint{font-size:11.5px;font-weight:600;color:var(--et-text-mid);line-height:1.8}
+.et-pop .et-clear-btn{height:30px;padding:4px 10px;font-size:12px}
+.et-pop .et-pop-body>.et-clear-btn{align-self:flex-start}
+
+/* Chips — اسم الفلتر مرة واحدة في أول السطر */
+.et-chips-zone{display:flex;flex-direction:column;gap:6px}
+.et-chips-zone.et-pad{padding:10px 16px;border-top:1px solid var(--et-border)}
+.et-chips-zone:empty{display:none}
+.et-ms-chips-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.et-chips-label{font-size:11.5px;font-weight:700;color:var(--et-text-mid);white-space:nowrap}
+.et-ms-chip{display:inline-flex;align-items:center;gap:5px;background:var(--et-accent-light);border:1px solid var(--et-accent-border);color:var(--et-accent-dark);border-radius:20px;padding:2px 4px 2px 10px;font-size:12px;font-weight:700}
+.et-ms-chip button{border:none;background:var(--et-accent-border);color:var(--et-accent-dark);width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;line-height:1}
+.et-ms-chip button:hover{background:var(--et-accent);color:var(--et-on-accent)}
+
+/* صف النتائج */
+.et-tbl-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--et-surface-2);cursor:pointer;user-select:none;flex-wrap:wrap;border-radius:var(--et-radius) var(--et-radius) 0 0}
+.et-tbl-bar:hover{background:var(--et-surface-hover)}
+.et-tbl-bar-right,.et-tbl-bar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.et-tbl-toggle{font-size:13px;color:var(--et-text-muted);transition:transform .25s}
+.et-tbl-toggle.et-open{transform:rotate(180deg)}
+.et-results-wrap{display:flex;align-items:center;gap:8px}
+.et-results-label{font-size:14px;font-weight:800;white-space:nowrap}
+.et-results-count{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:34px;padding:0 10px;font-family:var(--et-font-mono);font-size:17px;font-weight:800;color:var(--et-purple);background:var(--et-purple-light);border:1.5px solid var(--et-purple-border);border-radius:var(--et-radius-sm)}
+.et-upd{font-size:12px;font-weight:600;color:var(--et-text-mid)}
+/* تثبيت العناوين — سكرول داخلي */
+.et-tbl-scroll{max-height:68vh;overflow:auto}
+.et-tbl-body-wrap{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;transition:grid-template-rows .3s ease}
+.et-tbl-body-wrap>*{min-height:0;min-width:0}
+.et-tbl-body-wrap.et-collapsed{grid-template-rows:0fr;overflow:hidden}
+.et-tbl-body-wrap.et-collapsed>*{overflow:hidden}
+
+/* الجدول */
+.et-data-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:var(--et-td-size)}
+.et-data-table.et-auto{table-layout:auto}
+.et-data-table thead th{position:sticky;top:0;z-index:20;background:var(--et-surface-2);color:var(--et-th-color);font-weight:var(--et-th-weight);font-size:var(--et-th-size);letter-spacing:.3px;text-transform:uppercase;padding:10px 6px;text-align:center;white-space:normal;box-shadow:inset 0 -2px 0 var(--et-border-strong)}
+.et-data-table tbody td{text-align:center;padding:9px 6px;border-bottom:1px solid var(--et-border);white-space:normal;overflow-wrap:anywhere;font-size:var(--et-td-size);font-weight:var(--et-td-weight)}
+.et-data-table thead th,.et-data-table tbody td{border-inline-start:1px solid var(--et-border)}
+.et-data-table thead th:first-child,.et-data-table tbody td:first-child{border-inline-start:none}
+.et-data-table tbody tr:hover{background:var(--et-surface-2)}
+.et-col-num{font-family:var(--et-font-mono);direction:ltr;white-space:nowrap}
+.et-th-in{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;max-width:100%}
+.et-th-label{cursor:pointer;user-select:none;padding:2px 4px;border-radius:5px;transition:background .12s,color .12s}
+.et-th-label:hover{background:var(--et-accent-light);color:var(--et-accent-dark)}
+th.et-sorted .et-th-label{background:var(--et-accent-light);color:var(--et-accent-dark)}
+.et-sort-icon{display:inline-block;font-size:10px;color:var(--et-accent);font-weight:900}
+.et-sort-icon.et-active{margin-inline-start:4px}
+.et-th-flt{min-width:22px;height:22px;padding:0 3px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--et-text-muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:800}
+.et-th-flt svg{width:14px;height:14px}
+.et-th-flt:hover{background:var(--et-accent-light);color:var(--et-accent)}
+th.et-flt-on .et-th-flt{background:var(--et-accent-light);border-color:var(--et-accent-border);color:var(--et-accent)}
+.et-empty{padding:40px;text-align:center;color:var(--et-text-mid);font-weight:700}
+.et-tip{position:fixed;z-index:210;max-width:300px;background:var(--et-neutral-dark);color:var(--et-on-accent);font-size:12px;font-weight:600;line-height:1.7;padding:6px 10px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.2);pointer-events:none;word-break:break-word}
+
+/* إضافات: باهت للتبادل · اقتراحات · تصاميم الوقت */
+.et-sec[data-sec]{transition:opacity .15s}
+.et-sec.et-dim{opacity:.4}
+.et-sec.et-dim:hover{opacity:.8}
+.et-sugg{border:1px solid var(--et-border);border-radius:var(--et-radius-sm);max-height:236px;overflow:auto;padding:3px}
+.et-sugg:empty{display:none}
+.et-ms-item.et-sg.et-act{background:var(--et-accent-light)}
+.et-sg-s{font-size:11px;font-weight:600;color:var(--et-text-mid)}
+.et-sg-more,.et-sg-empty{padding:6px 8px;font-size:11.5px;font-weight:600;color:var(--et-text-mid)}
+.et-sl-lbl{font-size:12.5px;font-weight:600;text-align:center}
+.et-sl-lbl b{font-weight:800;color:var(--et-accent-dark)}
+.et-dual{position:relative;height:26px;direction:rtl;margin-top:4px}
+.et-dual-track{position:absolute;left:0;right:0;top:11px;height:4px;border-radius:4px;background:var(--et-border-strong)}
+.et-dual-fill{position:absolute;top:0;bottom:0;background:var(--et-accent);border-radius:4px}
+.et-dual input[type=range]{position:absolute;left:0;top:0;width:100%;height:26px;margin:0;padding:0;background:transparent;pointer-events:none;-webkit-appearance:none;appearance:none;border:none;outline:none}
+.et-dual input[type=range]::-webkit-slider-runnable-track{height:26px;background:transparent}
+.et-dual input[type=range]::-moz-range-track{height:26px;background:transparent}
+.et-dual input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;pointer-events:auto;width:18px;height:18px;margin-top:4px;border-radius:50%;background:var(--et-surface);border:2px solid var(--et-accent);box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:grab}
+.et-dual input[type=range]::-moz-range-thumb{pointer-events:auto;width:14px;height:14px;border-radius:50%;background:var(--et-surface);border:2px solid var(--et-accent);box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:grab}
+.et-dual input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--et-accent);outline-offset:2px}
+
+/* حقل وقت مخصص + قايمة اختيار ساعة/دقيقة (بدل لوحة المتصفح الدايرية) */
+.et-tf-btn{display:flex;align-items:center;justify-content:flex-start;text-align:left;cursor:pointer;direction:ltr;font-family:var(--et-font-mono)}
+.et-tf-btn.et-open{border-color:var(--et-accent);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.et-tf-v.et-ph{color:var(--et-text-muted);font-weight:600}
+.et-tf-warn{font-size:11.5px;font-weight:700;color:var(--et-red-dark)}
+.et-tf-warn:empty{display:none}
+.et-tp{position:fixed;z-index:205;width:180px;background:var(--et-surface);border:1px solid var(--et-border-strong);border-radius:var(--et-radius-sm);box-shadow:0 8px 24px rgba(0,0,0,.2);direction:ltr}
+.et-tp-cols{display:flex;align-items:flex-start;padding:8px 8px 0}
+.et-tp-col{flex:1;min-width:0}
+.et-tp-sep{align-self:center;font-weight:800;font-size:15px;color:var(--et-text-mid);padding:0 3px;margin-top:24px}
+.et-tp-hd{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--et-text-mid);padding-bottom:5px;direction:rtl}
+.et-tp-hd small{font-family:var(--et-font-mono);font-size:10px;font-weight:700;color:var(--et-accent-dark);background:var(--et-accent-light);border:1px solid var(--et-accent-border);border-radius:8px;padding:0 5px}
+.et-tp-list{position:relative;height:168px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--et-border);border-radius:6px;padding:2px}
+.et-tp-it{display:block;width:100%;height:28px;border:none;background:none;border-radius:5px;font-family:var(--et-font-mono);font-size:13px;font-weight:700;color:var(--et-text-primary);cursor:pointer}
+.et-tp-it:hover{background:var(--et-surface-hover)}
+.et-tp-it.et-on{background:var(--et-accent);color:var(--et-on-accent)}
+.et-tp-ft{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 8px;direction:rtl}
+.et-tp-done{border:1px solid var(--et-accent-border);background:var(--et-accent-light);color:var(--et-accent-dark);border-radius:6px;padding:3px 14px;font-size:12px;font-weight:800;cursor:pointer}
+.et-tp-done:hover{background:var(--et-accent-border)}
+
+/* عرض الأعمدة بالسحب */
+.et-data-table.et-measuring th,.et-data-table.et-measuring td{white-space:nowrap}
+.et-data-table.et-measuring .et-th-in{flex-wrap:nowrap;max-width:none}
+.et-col-rz{position:absolute;top:0;bottom:0;inset-inline-end:0;width:10px;cursor:col-resize;touch-action:none;z-index:3}
+.et-col-rz::after{content:'';position:absolute;top:24%;bottom:24%;inset-inline-end:3px;width:2px;border-radius:2px;background:var(--et-border-strong);transition:background .12s,top .12s,bottom .12s}
+.et-col-rz:hover::after,.et-col-rz.et-active::after{background:var(--et-accent);top:8%;bottom:8%}
+body.et-col-resizing,body.et-col-resizing *{cursor:col-resize!important;user-select:none!important}
+col.et-hl{background:var(--et-accent-light)}
+.et-w-badge{position:fixed;z-index:220;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--et-neutral-dark);color:var(--et-on-accent);font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:20px;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+
+/* ═══ إضافات المحرّك ═══ */
+.et-tbl-toggle{border:none;background:none;padding:4px;cursor:pointer;line-height:1}
+.et-state td{padding:36px 16px;text-align:center;color:var(--et-text-mid);font-weight:700;white-space:normal}
+.et-state.et-err td{color:var(--et-red-dark)}
+.et-retry{margin-inline-start:10px;border:1px solid var(--et-accent-border);background:var(--et-accent-light);color:var(--et-accent-dark);border-radius:var(--et-radius-sm);padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer}
+.et.et-loading .et-data-table tbody{opacity:.45;pointer-events:none}
+.et.et-loading .et-data-table tbody .et-state{opacity:1}
+.et-banner{padding:10px 16px;border-top:1px solid var(--et-border)}
+.et-banner:empty{display:none}
+.et-pager{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;border-top:1px solid var(--et-border)}
+.et-pager[hidden]{display:none}
+.et-pager button{border:1px solid var(--et-border-strong);background:var(--et-surface);color:var(--et-text-primary);border-radius:var(--et-radius-sm);padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer}
+.et-pager button:hover:not(:disabled){background:var(--et-surface-hover)}
+.et-pager button:disabled{opacity:.45;cursor:not-allowed}
+.et-pager span{font-size:12.5px;font-weight:700;color:var(--et-text-mid)}
+.et-start{text-align:right!important}
+.et-chk{width:17px;height:17px;cursor:pointer;accent-color:var(--et-accent)}
+.et-chk:disabled{cursor:not-allowed}
+.et-sel-n{font-size:12px;font-weight:800;color:var(--et-accent-dark)}
+@media (prefers-reduced-motion:reduce){.et *,.et-pop *{transition:none!important;animation:none!important}}
+@media print{.et-pop,.et-tp,.et-tip,.et-w-badge{display:none!important}.et .et-tbl-scroll{max-height:none;overflow:visible}}
+.et-data-table.et-measuring{width:max-content!important}
+/* ECO-TABLE:css END */
+</style>
+<script id="eco-table-js">
+/* ECO-TABLE:js BEGIN v1.0.0 sha:bf18d542b809685b — ⛔ منسوخ آليًا من ecommoda-html-builder/assets/eco-table، ممنوع التعديل هنا */
+/* محرّك الجدول الموحّد — EcomModa. ⛔ ممنوع التعديل جوه أي أداة: التعديل في المهارة وبعدين sync.mjs.
+   العقد الكامل (الإعدادات والدوال): references/table-engine.md */
+(function (G) {
+'use strict';
+if (G.EcoTable) return;
+const VERSION = '1.0.0';
+
+/* ═══ أدوات ═══ */
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const pad = n => String(n).padStart(2, '0');
+const int = n => Number(n).toLocaleString('en-US');
+const _fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+function cairo(d) { const o = {}; for (const p of _fmt.formatToParts(d)) o[p.type] = p.value; if (o.hour === '24') o.hour = '00'; return o; }
+const today = () => { const p = cairo(new Date()); return `${p.year}-${p.month}-${p.day}`; };
+const addDays = (s, n) => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+const monthRange = (y, m) => [`${y}-${pad(m)}-01`, `${y}-${pad(m)}-${pad(new Date(Date.UTC(y, m, 0)).getUTCDate())}`];
+const fmtD = v => { if (!v) return '—'; const p = v.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; };
+const hm2m = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const m2hm = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+const fmtT = v => { const [h, m] = v.split(':').map(Number); return `${pad(h % 12 || 12)}:${pad(m)} ${h >= 12 ? 'مساءً' : 'صباحاً'}`; };
+const fT = v => { const [h, m] = v.split(':').map(Number); return `${pad(h % 12 || 12)}:${pad(m)} ${h < 12 ? 'ص' : 'م'}`; };
+const mLbl = m => m >= 1440 ? 'نهاية اليوم' : fmtT(m2hm(m));
+const latin = s => String(s ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const norm = s => latin(String(s ?? '').toLowerCase()).replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+  .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+const digitParts = v => latin(v).split(/\D+/).filter(Boolean);
+const PRESETS = { today: 'اليوم', yesterday: 'أمس', last3: 'آخر 3 أيام', last7: 'آخر 7 أيام', last14: 'آخر 14 يوم', last21: 'آخر 21 يوم', last30: 'آخر 30 يوم', last60: 'آخر 60 يوم', last90: 'آخر 90 يوم', thisMonth: 'الشهر الحالي', lastMonth: 'الشهر السابق', thisYear: 'العام الحالي', lastYear: 'العام السابق' };
+const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+function presetRange(p) {
+  const t = today(), Y = +t.slice(0, 4), M = +t.slice(5, 7), last = /^last(\d+)$/.exec(p);
+  if (last) return [addDays(t, 1 - last[1]), t];
+  if (p === 'today') return [t, t];
+  if (p === 'yesterday') { const y = addDays(t, -1); return [y, y]; }
+  if (p === 'thisMonth') return monthRange(Y, M);
+  if (p === 'lastMonth') return M === 1 ? monthRange(Y - 1, 12) : monthRange(Y, M - 1);
+  if (p === 'thisYear') return [`${Y}-01-01`, `${Y}-12-31`];
+  return [`${Y - 1}-01-01`, `${Y - 1}-12-31`];
+}
+const FUNNEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>';
+const ICO = p => `<svg class="et-dt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICO_CAL = ICO('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>');
+const ICO_CLK = ICO('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
+const CLEAR = act => `<button class="et-clear-btn" type="button" data-act="${act}">✕ مسح الاختيار</button>`;
+const TYPES = ['list', 'number', 'text', 'date', 'time', 'datetime'];
+const SEARCH_MIN = 10, MIN_W = 64, MAX_W = 700, INIT_CAP = 260, SOFT_MIN = 90;
+const EMPTY = '\u2014';
+const instances = [];
+
+function EcoTable(cfg) {
+  const mount = typeof cfg.mount === 'string' ? document.querySelector(cfg.mount) : cfg.mount;
+  if (!mount) throw new Error(`EcoTable: مفيش عنصر ${cfg.mount}`);
+  if (!cfg.id) throw new Error('EcoTable: id إلزامي (مفتاح حفظ عرض الأعمدة)');
+  const server = cfg.mode === 'server';
+  if (server && typeof cfg.fetch !== 'function') throw new Error('EcoTable: وضع server محتاج fetch');
+  const warn = m => console.warn(`EcoTable[${cfg.id}]: ${m}`);
+  const ac = new AbortController();
+  const on = (el, ev, fn, cap) => el.addEventListener(ev, fn, { signal: ac.signal, capture: !!cap });
+
+  /* ═══ الأعمدة ═══ */
+  const seen = new Set();
+  const COLS = cfg.columns.map(c => {
+    if (seen.has(c.key)) throw new Error(`EcoTable: مفتاح عمود مكرر ${c.key}`);
+    seen.add(c.key);
+    if (c.type && !TYPES.includes(c.type)) throw new Error(`EcoTable: نوع غير معروف ${c.type}`);
+    return Object.assign({}, c);
+  });
+  if (cfg.select) COLS.unshift({ key: '__sel', label: '', sel: true });
+  const BY = Object.fromEntries(COLS.map(c => [c.key, c]));
+  const usedParams = new Set();
+  COLS.forEach(c => {
+    const two = c.type === 'date' || c.type === 'time' || c.type === 'number' || c.type === 'datetime';
+    let ok = !!c.type && c.filter !== false;
+    if (ok && server) {          // 🔴 عمود الـ Worker مش بيفلتره = من غير قمع. قمع بيفلتر الصفحة بس = جدول بيكدب
+      ok = two ? Array.isArray(c.param) && c.param.length === 2 : typeof c.param === 'string';
+      if (c.param && !ok) warn(`param غلط في العمود ${c.key}`);
+      if (ok) [].concat(c.param, c.timeParam || []).forEach(p => { if (usedParams.has(p)) warn(`الباراميتر ${p} متكرر في عمودين`); usedParams.add(p); });
+    }
+    c.flt = ok; c.fl = c.filterLabel || c.label;      // filterLabel: لما الفلتر بيدوّر في أكتر من عمود
+    c.kind = c.type;
+    c.hasTime = c.type === 'time' || (c.type === 'datetime' && (!server || Array.isArray(c.timeParam)));
+    c.hasDate = c.type === 'date' || c.type === 'datetime';
+    c.multiTok = c.type === 'text' && (!server || c.multi === true);
+    c.sortable = server ? typeof c.sort === 'string' : c.sort !== false && !!(c.type || c.sortValue);
+  });
+  const FLT = COLS.filter(c => c.flt);
+
+  /* ═══ البيانات ═══ */
+  let rows = [], view = [], total = null, page = 1, loaded = false, cache = new WeakMap(), dead = false;
+  const pageSize = cfg.pageSize || 100;
+  const val = (c, r) => c.value ? c.value(r) : r[c.key];
+  const listOf = (c, r) => { const v = val(c, r); return (Array.isArray(v) ? v : [v]).map(x => x == null ? '' : String(x)); };
+  const lbl = (c, v) => {
+    if (c.labels && Object.prototype.hasOwnProperty.call(c.labels, v)) return c.labels[v];
+    if (server && c.items) { const i = c.items.find(x => String(x.value) === v); if (i) return i.label; }
+    return v === '' ? 'غير محدد' : v;
+  };
+  function memo(c, r) {     // حساب مكلف (Intl/تطبيع) مرة لكل صف
+    let m = cache.get(r); if (!m) cache.set(r, m = {});
+    if (m[c.key]) return m[c.key];
+    const v = val(c, r); let o;
+    if (c.type === 'text') o = { n: c.digits ? latin(v) : norm(v) };
+    else {
+      const d = v == null || v === '' ? null : v instanceof Date ? v : new Date(v);
+      if (!d || isNaN(d)) o = { day: '', hm: '', t: null };
+      else { const p = cairo(d); o = { day: `${p.year}-${p.month}-${p.day}`, hm: `${p.hour}:${p.minute}`, t: d.getTime() }; }
+    }
+    return m[c.key] = o;
+  }
+  const num = (c, r) => { const v = val(c, r); return v == null || v === '' || isNaN(v) ? null : +v; };
+
+  /* ═══ حالة الفلاتر ═══ */
+  const blank = () => ({ sel: new Set(), mode: 'list', from: '', to: '', q: '', tok: [], d: { preset: '', month: '', from: '', to: '' }, t: { from: '', to: '' } });
+  const st = {}; FLT.forEach(c => { st[c.key] = blank(); });
+  let sort = { key: null, dir: null };
+  const qClean = c => c.digits ? digitParts(st[c.key].q).join(' ') : norm(st[c.key].q);
+  const rangeOn = a => a.from !== '' || a.to !== '';
+  function count(c) {
+    const s = st[c.key];
+    if (c.type === 'list') return s.sel.size;
+    if (c.type === 'number') return s.sel.size || (rangeOn(s) ? 1 : 0);
+    if (c.type === 'text') return s.tok.length + (qClean(c) ? 1 : 0);
+    return (c.hasDate && rangeOn(s.d) ? 1 : 0) + (c.hasTime && rangeOn(s.t) ? 1 : 0);
+  }
+  const anyActive = () => FLT.some(c => count(c) > 0);
+  const inRange = (v, a) => v !== '' && (!a.from || v >= a.from) && (!a.to || v <= a.to);
+  function pass(r, tests) { for (const t of tests) if (!t(r)) return false; return true; }
+  function buildTests() {
+    return FLT.filter(c => count(c)).map(c => {
+      const s = st[c.key];
+      if (c.type === 'list') return r => listOf(c, r).some(v => s.sel.has(v));
+      if (c.type === 'number') {
+        if (s.sel.size) return r => { const n = num(c, r); return s.sel.has(n === null ? '' : String(n)); };
+        const f = s.from !== '' ? +s.from : -Infinity, t = s.to !== '' ? +s.to : Infinity;
+        return r => { const n = num(c, r); return n !== null && n >= f && n <= t; };
+      }
+      if (c.type === 'text') {
+        if (c.digits) { const p = [...s.tok, ...digitParts(s.q)]; return r => p.some(x => memo(c, r).n.includes(x)); }
+        const g = [...s.tok, s.q].map(x => norm(x).split(' ').filter(Boolean)).filter(a => a.length);
+        return r => { const n = memo(c, r).n; return g.some(ws => ws.every(w => n.includes(w))); };
+      }
+      return r => { const m = memo(c, r); return (!(c.hasDate && rangeOn(s.d)) || inRange(m.day, s.d)) && (!(c.hasTime && rangeOn(s.t)) || inRange(m.hm, s.t)); };
+    });
+  }
+  /* مصدر واحد للعرض والعدّ والتصدير */
+  function params() {
+    const p = {};
+    if (!server) return p;
+    FLT.filter(c => count(c)).forEach(c => {
+      const s = st[c.key];
+      if (c.type === 'list') { if ([...s.sel].some(v => v.includes(','))) warn(`قيمة فيها فاصلة في ${c.key} — الـ CSV هيقسمها`); p[c.param] = [...s.sel].join(','); }
+      else if (c.type === 'text') {
+        const parts = c.digits ? digitParts(s.q) : [s.q.replace(/,/g, ' ').trim()].filter(Boolean);
+        p[c.param] = c.multiTok ? [...new Set([...s.tok, ...parts])].join(',') : latin(s.q).trim();
+      } else {
+        const put = (a, names) => { if (a.from !== '') p[names[0]] = a.from; if (a.to !== '') p[names[1]] = a.to; };
+        if (c.type === 'number' ) put(s, c.param);
+        else if (c.type === 'time') put(s.t, c.param);
+        else { put(s.d, c.param); if (c.hasTime) put(s.t, c.timeParam); }
+      }
+    });
+    return p;
+  }
+  const sortParams = () => server && sort.key ? { sortBy: BY[sort.key].sort, sortDir: sort.dir } : {};
+  function sortVal(c, r) {
+    if (c.sortValue) return c.sortValue(r);
+    if (c.type === 'number') return num(c, r);
+    if (c.type === 'date' || c.type === 'time' || c.type === 'datetime') return memo(c, r).t;
+    if (c.type === 'list') return listOf(c, r).map(v => v === '' ? '' : lbl(c, v)).join('، ') || null;
+    const v = val(c, r); return v == null || v === '' ? null : c.digits ? +digitParts(v).join('') || 0 : v;
+  }
+  function sorted(a) {
+    if (!sort.key) return cfg.defaultSort ? [...a].sort(cfg.defaultSort) : a;
+    const c = BY[sort.key], d = sort.dir === 'asc' ? 1 : -1;
+    return a.map(r => [sortVal(c, r), r]).sort(([x], [y]) => {
+      if (x == null || y == null) return x == null && y == null ? 0 : x == null ? 1 : -1;      // الفاضي آخر الجدول في الاتجاهين
+      return (typeof x === 'string' || typeof y === 'string' ? String(x).localeCompare(String(y), 'ar', { numeric: true }) : x - y) * d;
+    }).map(p => p[1]);
+  }
+
+  /* ═══ الهيكل ═══ */
+  const root = document.createElement('div');
+  root.className = 'et'; root.dir = 'rtl'; root.dataset.ecoNotable = ''; root.dataset.etId = cfg.id;
+  root.innerHTML = '<div class="et-unified-section"><div class="et-tbl-bar"><div class="et-tbl-bar-right"><button type="button" class="et-tbl-toggle et-open" aria-label="طي أو فتح الجدول" aria-expanded="true">▲</button>' +
+    '<div class="et-results-wrap"><span class="et-results-label">النتائج:</span><span class="et-results-count">—</span></div><span class="et-sel-n"></span><span class="et-upd"></span></div>' +
+    `<div class="et-tbl-bar-left">${cfg.actionsHtml || ''}${FLT.length ? '<button class="et-clear-btn et-inactive" type="button" data-clearall>✕ مسح كل الفلاتر</button>' : ''}</div></div>` +
+    '<div class="et-banner"></div><div class="et-chips-zone et-pad"></div><div class="et-tbl-body-wrap"><div><div class="et-tbl-scroll"><table class="et-data-table et-auto" data-eco-notable><colgroup>' +
+    COLS.map(c => `<col data-c="${esc(c.key)}">`).join('') + '</colgroup><thead><tr>' +
+    COLS.map(c => `<th data-col="${esc(c.key)}"><div class="et-th-in">` + (c.sel ? '<input type="checkbox" class="et-chk" data-selall aria-label="تحديد كل الظاهر">' :
+      (c.sortable ? `<span class="et-th-label" data-sort="${esc(c.key)}" tabindex="0" role="button">${esc(c.label)}<span class="et-sort-icon"></span></span>` : `<span>${esc(c.label)}</span>`) +
+      (c.flt ? `<button class="et-th-flt" type="button" data-flt="${esc(c.key)}" aria-label="فلتر ${esc(c.fl)}">${FUNNEL}<b class="et-th-cnt"></b></button>` : '')) +
+      `</div><span class="et-col-rz" data-rz="${esc(c.key)}"></span></th>`).join('') +
+    '</tr></thead><tbody></tbody></table></div><div class="et-pager" hidden><button type="button" data-pg="-1">→ السابق</button><span></span><button type="button" data-pg="1">التالي ←</button></div></div></div></div>';
+  mount.replaceChildren(root);
+  const $ = s => root.querySelector(s);
+  const qAll = s => [...root.querySelectorAll(s)];
+  const tbl = $('table'), tb = $('tbody'), scr = $('.et-tbl-scroll'), wrap = $('.et-tbl-body-wrap'), togB = $('.et-tbl-toggle');
+  if (cfg.maxHeight) scr.style.maxHeight = cfg.maxHeight;
+
+  /* ═══ رسم الصفوف — الصف اللي ما اتغيّرش بيفضل نفس العنصر (فوكس · قيم مكتوبة · سكرول) ═══ */
+  let live = new Map(), trRow = new WeakMap(), dupWarned = false;
+  const selKeys = new Set();
+  const keyOf = r => String(cfg.rowKey ? cfg.rowKey(r) : '');
+  function cell(c, r) {
+    if (c.sel) return '<input type="checkbox" class="et-chk" data-selrow aria-label="تحديد الصف">';
+    if (c.html) return c.html(r);
+    const v = val(c, r);
+    if (c.type === 'list') return listOf(c, r).map(x => x === '' ? EMPTY : esc(lbl(c, x))).join('، ');
+    if (v == null || v === '') return EMPTY;
+    if (c.type === 'number') return isNaN(v) ? esc(v) : int(v);
+    if (c.hasDate || c.type === 'time') {
+      const m = memo(c, r); if (m.t === null) return EMPTY;
+      return [c.hasDate ? `📅 ${fmtD(m.day)}` : '', c.type !== 'date' ? `🕐 ${fmtT(m.hm)}` : ''].filter(Boolean).join(' ');
+    }
+    return esc(v);
+  }
+  function rowHtml(r) {
+    const cls = cfg.rowClass ? cfg.rowClass(r) : '', d = cfg.detail ? cfg.detail(r) : '';
+    return `<tr${cls ? ` class="${esc(cls)}"` : ''}>` + COLS.map(c => `<td class="${c.type === 'number' ? 'et-col-num ' : ''}${esc(c.cls || '')}">${cell(c, r)}</td>`).join('') + '</tr>' +
+      (d ? `<tr class="et-detail"><td colspan="${COLS.length}">${d}</td></tr>` : '');
+  }
+  function stateRow(html, err) {
+    live = new Map();
+    tb.innerHTML = `<tr class="et-state${err ? ' et-err' : ''}"><td colspan="${COLS.length}">${html}</td></tr>`;
+  }
+  function draw(list) {
+    if (!list.length) { stateRow(esc(anyActive() ? 'مفيش نتايج مطابقة للفلاتر' : cfg.emptyText || 'لا توجد بيانات')); return; }
+    if (tb.querySelector('.et-state')) { tb.replaceChildren(); live = new Map(); }
+    const next = new Map(), nodes = [], tpl = document.createElement('template');
+    list.forEach((r, i) => {
+      let k = cfg.rowKey ? keyOf(r) : `#${i}`;
+      if (next.has(k)) { if (!dupWarned) { dupWarned = true; warn(`rowKey مكرر: ${k}`); } k += `\u0000${i}`; }
+      const html = rowHtml(r), old = live.get(k); let e = old;
+      if (!old || old.html !== html) { tpl.innerHTML = html; e = { html, nodes: [...tpl.content.children] }; }
+      e.nodes.forEach(n => { trRow.set(n, r); nodes.push(n); });
+      next.set(k, e);
+    });
+    live.forEach((e, k) => { if (next.get(k) !== e) e.nodes.forEach(n => n.remove()); });
+    let cur = tb.firstChild;
+    nodes.forEach(n => { if (n === cur) cur = cur.nextSibling; else tb.insertBefore(n, cur); });
+    while (cur) { const n = cur.nextSibling; cur.remove(); cur = n; }
+    live = next;
+  }
+
+  /* ═══ التحديد — صف مخفي بفلتر عمره ما يدخل في selected() ═══ */
+  const canSel = r => !(cfg.select && cfg.select.disabled && cfg.select.disabled(r));
+  const selected = () => view.filter(r => selKeys.has(keyOf(r)) && canSel(r));
+  function syncSel() {
+    if (!cfg.select) return;
+    [...tb.children].forEach(tr => { const b = tr.querySelector('[data-selrow]'), r = trRow.get(tr); if (b && r) { b.disabled = !canSel(r); b.checked = canSel(r) && selKeys.has(keyOf(r)); } });
+    const n = selected().length, all = view.filter(canSel).length, h = $('[data-selall]');
+    h.checked = all > 0 && n === all; h.indeterminate = n > 0 && n < all; h.disabled = !all;
+    $('.et-sel-n').textContent = n ? `محدد: ${int(n)}` : '';
+  }
+  function selChanged() { syncSel(); if (cfg.select.onChange) cfg.select.onChange(selected()); }
+
+  /* ═══ التحديث ═══ */
+  let selSig = '';
+  function paint() {
+    hideTip();
+    if (server) view = rows;
+    else { const t = buildTests(); view = sorted(rows.filter(r => pass(r, t))); }
+    draw(view); paintHead();
+    $('.et-results-count').textContent = server ? (total === null ? '—' : int(total)) : int(view.length);
+    if (cfg.select) {
+      const has = new Set(rows.map(keyOf)); selKeys.forEach(k => { if (!has.has(k)) selKeys.delete(k); });
+      syncSel();
+      const sig = selected().map(keyOf).join('\u0000'); if (sig !== selSig) { selSig = sig; if (cfg.select.onChange) cfg.select.onChange(selected()); }
+    }
+    if (server) paintPager();
+    initW(); applyW();
+    if (cfg.onRender) cfg.onRender(view, api);
+  }
+  function paintPager() {
+    const pages = Math.max(1, Math.ceil((total || 0) / pageSize)), p = $('.et-pager');
+    p.hidden = pages <= 1;
+    p.querySelector('span').textContent = `صفحة ${int(page)} من ${int(pages)}`;
+    p.querySelector('[data-pg="-1"]').disabled = page <= 1; p.querySelector('[data-pg="1"]').disabled = page >= pages;
+  }
+  let seq = 0, ctl = null, timer = 0;
+  async function load() {
+    if (dead || !server) return false;
+    clearTimeout(timer);
+    const my = ++seq; if (ctl) ctl.abort(); ctl = new AbortController();
+    root.classList.add('et-loading');
+    if (!rows.length) stateRow('⏳ جاري التحميل…');
+    try {
+      const res = await cfg.fetch({ params: params(), sort: sortParams(), limit: pageSize, offset: (page - 1) * pageSize, page, signal: ctl.signal });
+      if (my !== seq) return false;             // رد قديم وصل بعد طلب أحدث
+      if (!res || !Array.isArray(res.rows) || !Number.isFinite(+res.total)) throw new Error('رد غير متوقع من السيرفر');
+      const pages = Math.max(1, Math.ceil(+res.total / pageSize));
+      if (page > pages) { page = pages; return load(); }
+      rows = res.rows; total = +res.total; loaded = true; cache = new WeakMap();
+      scr.scrollTop = 0; paint();
+      return true;
+    } catch (e) {
+      if (my !== seq) return false;
+      rows = []; view = []; total = null; paintHead(); paintPager(); if (cfg.select) selChanged();
+      $('.et-results-count').textContent = '—';
+      stateRow(`تعذّر التحميل — ${esc(e && e.message || e)}<button type="button" class="et-retry" data-retry>إعادة المحاولة</button>`, true);   // 🔴 فشل القراءة مش «مفيش بيانات»
+      if (cfg.onError) cfg.onError(e);
+      return false;
+    } finally { if (my === seq) root.classList.remove('et-loading'); }
+  }
+  function changed(delay) {
+    if (server) { page = 1; paintHead(); clearTimeout(timer); timer = setTimeout(load, delay === undefined ? 250 : delay); }
+    else paint();
+    if (cfg.onFilterChange) cfg.onFilterChange(api);
+  }
+  function toggleSort(k) {
+    if (sort.key !== k) sort = { key: k, dir: 'asc' }; else if (sort.dir === 'asc') sort.dir = 'desc'; else sort = { key: null, dir: null };
+    if (server) { page = 1; paintHead(); load(); } else paint();
+  }
+
+  /* ═══ الشيبس وحالة الرؤوس ═══ */
+  const tmTxt = a => `من 🕐 ${a.from ? fmtT(a.from) : 'بداية اليوم'} إلى 🕐 ${a.to ? fmtT(a.to) : 'نهاية اليوم'}`;
+  const rngTxt = a => `من ${a.from || '—'} إلى ${a.to || '—'}`;
+  const dRange = d => `من 📅 ${fmtD(d.from)} إلى 📅 ${fmtD(d.to)}`;
+  const dTxt = d => d.preset ? PRESETS[d.preset] : d.month ? (d.month.length === 4 ? `عام ${d.month}` : `${MONTHS[+d.month.slice(5) - 1]} ${d.month.slice(0, 4)}`) : dRange(d);
+  const byNum = (a, b) => a - b;
+  function chipsOf(c) {
+    const s = st[c.key], out = [];
+    if (c.type === 'list') s.sel.forEach(v => out.push([lbl(c, v), 'v', v]));
+    else if (c.type === 'number') { if (s.sel.size) [...s.sel].sort(byNum).forEach(v => out.push([v === '' ? 'غير محدد' : v, 'v', v])); else if (rangeOn(s)) out.push([rngTxt(s), 'r', '']); }
+    else if (c.type === 'text') { s.tok.forEach(t => out.push([t, 'k', t])); if (qClean(c)) out.push([s.q.trim(), 'q', '']); }
+    else { if (c.hasDate && rangeOn(s.d)) out.push([dTxt(s.d), 'd', '']); if (c.hasTime && rangeOn(s.t)) out.push([tmTxt(s.t), 't', '']); }
+    return out;
+  }
+  function paintHead() {
+    $('.et-chips-zone').innerHTML = FLT.map(c => { const a = chipsOf(c); return a.length ? `<div class="et-ms-chips-row"><span class="et-chips-label">${esc(c.fl)}:</span>${a.map(([t, k, v]) => `<span class="et-ms-chip">${esc(t)}<button type="button" data-rm="${k}" data-k="${esc(c.key)}" data-v="${esc(v)}" aria-label="إزالة ${esc(t)}">✕</button></span>`).join('')}</div>` : ''; }).join('');
+    const ca = $('[data-clearall]'); if (ca) ca.classList.toggle('et-inactive', !anyActive());
+    qAll('th').forEach(th => {
+      const c = BY[th.dataset.col], n = c.flt ? count(c) : 0, act = sort.key === c.key;
+      th.classList.toggle('et-flt-on', n > 0);
+      const b = th.querySelector('.et-th-cnt'); if (b) b.textContent = n > 1 ? n : n ? '●' : '';
+      th.classList.toggle('et-sorted', act);
+      if (c.sortable) th.setAttribute('aria-sort', act ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+      const i = th.querySelector('.et-sort-icon'); if (i) { i.textContent = act ? (sort.dir === 'asc' ? '▲' : '▼') : ''; i.classList.toggle('et-active', act); }
+    });
+  }
+  function removeChip(k, kind, v) {
+    const c = BY[k], s = st[k];
+    if (kind === 'v') s.sel.delete(v); else if (kind === 'r') s.from = s.to = ''; else if (kind === 'k') s.tok = s.tok.filter(t => t !== v);
+    else if (kind === 'q') s.q = ''; else if (kind === 'd') s.d = blank().d; else s.t = blank().t;
+    changed(0); return c;
+  }
+  function clearAll() { closePop(); FLT.forEach(c => { st[c.key] = blank(); }); changed(0); }
+
+  /* ═══ النافذة ═══ */
+  let pop = null, pk = null, anchor = null, pq = '', py = 0, si = -1, tp = null, tw = null, ta = null, tmMin = null;
+  const pc = () => BY[pk];
+  function closePop() { closeTp(); if (pop) pop.remove(); pop = pk = anchor = null; pq = ''; si = -1; }
+  function openPop(k, a) {
+    hideTip(); if (pk === k) { closePop(); return; }
+    instances.forEach(i => i.closePopups());
+    pk = k; anchor = a; pop = document.createElement('div'); pop.className = 'et-pop'; pop.style.zIndex = cfg.zIndex || 200;
+    document.body.appendChild(pop);
+    const m = st[k].d.month; py = m ? +m.slice(0, 4) : +today().slice(0, 4);
+    buildPop(); focusPop();
+  }
+  const focusPop = () => { const f = pop && pop.querySelector('[data-autofocus]'); if (f) f.focus(); };
+  function placeAt(el, a, gap, alignRight) {
+    const r = a.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+    el.style.left = Math.max(8, Math.min(alignRight ? r.right - w : r.left, innerWidth - w - 8)) + 'px';
+    let top = r.bottom + gap; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - gap);
+    el.style.top = top + 'px';
+  }
+  function place() { if (!pop) return; if (!document.contains(anchor) || !anchor.offsetParent) { closePop(); return; } placeAt(pop, anchor, 6, true); }
+  function itemsOf(c) {
+    if (server) return (c.items || []).map(i => ({ v: String(i.value), l: String(i.label) }));
+    const m = new Map();
+    rows.forEach(r => new Set(c.type === 'number' ? [String(num(c, r) ?? '')] : listOf(c, r)).forEach(v => m.set(v, (m.get(v) || 0) + 1)));
+    const a = [...m].map(([v, n]) => ({ v, l: String(lbl(c, v)), n }));
+    return a.sort((x, y) => c.type === 'number' ? x.v - y.v : x.l.localeCompare(y.l, 'ar', { numeric: true }));
+  }
+  const visItems = c => { const q = norm(pq); return itemsOf(c).filter(i => !q || norm(i.l).includes(q)); };
+  function listHtml(c) {
+    return visItems(c).map(i => `<div class="et-ms-item ${st[c.key].sel.has(i.v) ? 'et-on' : ''}" data-ms="${esc(i.v)}" role="checkbox" tabindex="0" aria-checked="${st[c.key].sel.has(i.v)}"><span class="et-cb"></span><span>${esc(i.l)}</span>${i.n ? `<span class="et-ms-cnt">${int(i.n)}</span>` : ''}</div>`).join('') || '<div class="et-empty" style="padding:14px">لا نتائج</div>';
+  }
+  const srch = c => itemsOf(c).length >= SEARCH_MIN ? `<input class="et-inp" data-msq placeholder="بحث..." aria-label="بحث في ${esc(c.label)}" ${c.type === 'list' ? 'data-autofocus' : ''}>` : '';
+  const dim = (c, w) => { const s = st[c.key]; return w === 'range' ? s.sel.size > 0 : rangeOn(s); };
+  function suggest(c) {
+    const s = st[c.key];
+    if (c.digits) {
+      const ps = digitParts(s.q), p = ps[ps.length - 1]; if (!p) return [[], 0];
+      const done = new Set(s.tok), m = new Set(server ? (c.suggest ? c.suggest(p) : []).map(latin) : rows.map(r => memo(c, r).n));
+      const a = [...m].filter(v => v.includes(p) && !done.has(digitParts(v).join(''))).sort((x, y) => y.localeCompare(x, 'en', { numeric: true }));
+      return [a.slice(0, 10).map(v => ({ v: digitParts(v).join(''), l: v })), Math.max(0, a.length - 10)];
+    }
+    const q = norm(s.q); if (!q) return [[], 0];
+    const ws = q.split(' '), done = new Set(s.tok.map(norm)), m = new Map();
+    (server ? (c.suggest ? c.suggest(s.q.trim()) : []) : rows.map(r => val(c, r))).forEach(v => { if (v != null && v !== '' && ws.every(w => norm(v).includes(w)) && !done.has(norm(v))) m.set(String(v), (m.get(String(v)) || 0) + 1); });
+    const a = [...m].sort((x, y) => x[0].localeCompare(y[0], 'ar'));
+    return [a.slice(0, 10).map(([v, n]) => ({ v, l: v, n: server ? 0 : n })), Math.max(0, a.length - 10)];
+  }
+  function suggHtml(c) {
+    if (!qClean(c) || (server && !c.suggest)) return '';
+    const [a, more] = suggest(c);
+    if (!a.length) return `<div class="et-sg-empty">مفيش اقتراحات${c.multiTok ? ' — Enter بيضيف اللي كتبته كبحث جزئي' : ''}</div>`;
+    return a.map((i, n) => `<div class="et-ms-item et-sg ${n === si ? 'et-act' : ''}" data-sg="${n}" data-sgv="${esc(i.v)}"><span>${esc(i.l)}</span>${i.n ? `<span class="et-ms-cnt">${int(i.n)}</span>` : ''}</div>`).join('') + (more ? `<div class="et-sg-more">+${int(more)} أخرى — كمّل الكتابة لتضييق النتائج</div>` : '');
+  }
+  function buildPop() {
+    closeTp();
+    const c = pc(), s = st[c.key], id = `et-${cfg.id}-${c.key}`; let h = `<div class="et-pop-hd et-has-act"><span>${esc(c.fl)}</span>${CLEAR('clear')}</div>`;
+    const ALL = '<button class="et-lnk" type="button" data-act="all">تحديد الكل</button>';
+    if (c.type === 'list') {
+      const x = srch(c);
+      h = `<div class="et-pop-hd">${esc(c.fl)}</div><div class="et-ms-ftr-top">${CLEAR('clear')}${ALL}</div>${x ? `<div class="et-pop-srch">${x}</div>` : ''}<div class="et-ms-list">${listHtml(c)}</div>`;
+    } else if (c.type === 'number') {
+      const f = (w, t) => `<div><label for="${id}-${w}">${t}</label><input id="${id}-${w}" type="number" class="et-inp" data-r="${w}" value="${esc(s[w])}"></div>`;
+      h += `<div class="et-pop-body"><div class="et-sec ${dim(c, 'range') ? 'et-dim' : ''}" data-sec="range"><div class="et-sec-t">نطاق (من — إلى)</div><div class="et-rng">${f('from', 'من')}${f('to', 'إلى')}</div></div>` +
+        (server ? '' : `<div class="et-sec ${dim(c, 'list') ? 'et-dim' : ''}" data-sec="list"><div class="et-sec-h"><span class="et-sec-t">أو اختار قيم</span>${ALL}</div>${srch(c)}<div class="et-ms-list">${listHtml(c)}</div></div>`) + '</div>';
+    } else if (c.type === 'text') {
+      h += `<div class="et-pop-body"><div class="et-search-wrap"><input id="${id}" class="et-inp ${qClean(c) ? 'et-has-value' : ''}" data-q aria-label="${esc(c.label)}" value="${esc(s.q)}" ${c.digits ? 'inputmode="numeric"' : ''} placeholder="${c.multiTok ? 'اكتب واضغط Enter' : 'اكتب للبحث'}" autocomplete="off" data-autofocus><span class="et-search-icon">🔍</span></div><div class="et-sugg">${suggHtml(c)}</div>` +
+        `<div class="et-tok-row">${s.tok.map(t => `<span class="et-ms-chip">${esc(t)}<button type="button" data-tokrm="${esc(t)}" aria-label="إزالة ${esc(t)}">✕</button></span>`).join('')}</div>` +
+        (c.multiTok ? `<div class="et-hint">${c.digits ? 'تقدر تلزق كذا رقم مع بعض.' : 'الكلمات بأي ترتيب.'} تقدر تضيف أكتر من قيمة، والنتيجة أي واحدة منهم.</div>` : '') + '</div>';
+    } else {
+      const d = s.d, cy = +today().slice(0, 4); h += '<div class="et-pop-body">';
+      if (c.hasDate) {
+        const pb = p => `<button type="button" data-preset="${p}" class="${d.preset === p ? 'et-on' : ''}">${PRESETS[p]}</button>`;
+        const di = (w, t) => `<div><label for="${id}-${w}">${t}</label><div class="et-dt-wrap"><input type="date" class="et-inp" id="${id}-${w}" data-d="${w}" value="${d[w]}">${ICO_CAL}</div></div>`;
+        h += `<div class="et-sec"><div class="et-pills et-c3">${['today', 'yesterday', 'last3', 'last7', 'last14', 'last21', 'last30', 'last60', 'last90'].map(pb).join('')}</div></div>` +
+          `<div class="et-sec"><div class="et-pills et-c4">${['thisMonth', 'lastMonth', 'thisYear', 'lastYear'].map(pb).join('')}</div></div>` +
+          `<div class="et-sec"><div class="et-yr-step"><button type="button" data-yr="-1" aria-label="السنة السابقة" ${py <= cy - 10 ? 'disabled' : ''}>›</button><button type="button" class="et-yr-lbl ${d.month === String(py) ? 'et-on' : ''}" data-mon="${py}" aria-label="العام كله">${py}</button><button type="button" data-yr="1" aria-label="السنة التالية" ${py >= cy ? 'disabled' : ''}>‹</button></div>` +
+          `<div class="et-pills et-c6">${MONTHS.map((n, i) => { const v = `${py}-${pad(i + 1)}`; return `<button type="button" data-mon="${v}" class="${d.month === v ? 'et-on' : ''}">${n}</button>`; }).join('')}</div></div>` +
+          `<div class="et-sec"><div class="et-rng">${di('from', 'من تاريخ')}${di('to', 'إلى تاريخ')}</div></div>`;
+      }
+      if (c.hasTime) {
+        const tf = (w, t) => `<div><label>${t}</label><div class="et-dt-wrap"><button type="button" class="et-inp et-tf-btn" data-tf="${w}" aria-label="${t}"><span class="et-tf-v"></span>${ICO_CLK}</button></div></div>`;
+        h += `<div class="et-sec"><div class="et-sl-lbl"></div><div class="et-dual"><div class="et-dual-track"><div class="et-dual-fill"></div></div><input type="range" min="0" max="1440" step="1" data-sl aria-label="من وقت"><input type="range" min="0" max="1440" step="1" data-sl aria-label="إلى وقت"></div></div>` +
+          `<div class="et-sec"><div class="et-rng">${tf('from', 'من وقت')}${tf('to', 'إلى وقت')}</div><div class="et-tf-warn"></div></div>`;
+      }
+      h += '</div>';
+    }
+    pop.innerHTML = h; pop.classList.toggle('et-wide', !!(c.hasDate || c.hasTime));
+    if (c.hasTime) syncTime(false);
+    place();
+  }
+  const renderList = () => { const l = pop && pop.querySelector('.et-ms-list'); if (l) l.innerHTML = listHtml(pc()); };
+  const markDim = () => { if (pop) pop.querySelectorAll('[data-sec]').forEach(e => e.classList.toggle('et-dim', dim(pc(), e.dataset.sec))); };
+  const syncNum = () => { if (pop) pop.querySelectorAll('[data-r]').forEach(i => { i.value = st[pk][i.dataset.r]; }); };
+  function addTok(c, vals) {
+    const s = st[c.key]; vals.forEach(v => { v = server ? v.replace(/,/g, ' ').trim() : v; if (v && !s.tok.some(t => norm(t) === norm(v))) s.tok.push(v); });
+    s.q = ''; si = -1; buildPop(); focusPop(); changed();
+  }
+  function pickSugg(c, v) {
+    if (!c.multiTok) { st[c.key].q = v; changed(0); closePop(); return; }
+    addTok(c, c.digits ? digitParts(st[c.key].q).slice(0, -1).concat(v) : [v]);
+  }
+  function setMonth(k, v) {
+    const d = st[k].d; if (d.month === v) { st[k].d = blank().d; return; }
+    const r = v.length === 4 ? [`${v}-01-01`, `${v}-12-31`] : monthRange(+v.slice(0, 4), +v.slice(5)); st[k].d = { preset: '', month: v, from: r[0], to: r[1] };
+  }
+  function popClick(t) {
+    const c = pc(), s = st[pk], q = x => t.closest(x); let e;
+    if (tp && !q('[data-tf]')) closeTp();
+    if ((e = q('[data-tf]'))) { toggleTp(e.dataset.tf, e); return; }
+    if ((e = q('[data-sg]'))) { pickSugg(c, e.dataset.sgv); return; }       // قبل فرع .ms-item
+    if ((e = q('[data-ms]'))) { const v = e.dataset.ms; s.sel.has(v) ? s.sel.delete(v) : s.sel.add(v); s.from = s.to = ''; renderList(); syncNum(); markDim(); changed(); return; }
+    if ((e = q('[data-tokrm]'))) { s.tok = s.tok.filter(x => x !== e.dataset.tokrm); buildPop(); focusPop(); changed(); return; }
+    if ((e = q('[data-yr]'))) { py += +e.dataset.yr; buildPop(); return; }
+    if ((e = q('[data-mon]'))) { setMonth(pk, e.dataset.mon); buildPop(); changed(0); return; }
+    if ((e = q('[data-preset]'))) { const p = e.dataset.preset, r = presetRange(p); s.d = { preset: p, month: '', from: r[0], to: r[1] }; buildPop(); changed(0); return; }
+    if (!(e = q('[data-act]'))) return;
+    if (e.dataset.act === 'clear') { st[pk] = blank(); pq = ''; buildPop(); changed(0); }
+    else { visItems(c).forEach(i => s.sel.add(i.v)); s.from = s.to = ''; renderList(); syncNum(); markDim(); changed(); }
+  }
+
+  /* ═══ الوقت ═══ */
+  function syncTime(fromSlider) {
+    const a = st[pk].t, lo = a.from ? hm2m(a.from) : 0, hi = a.to ? hm2m(a.to) : 1440, L = Math.min(lo, hi), H = Math.max(lo, hi), f = pop.querySelector('.et-dual-fill');
+    f.style.right = L / 14.4 + '%'; f.style.left = 100 - H / 14.4 + '%';
+    pop.querySelector('.et-sl-lbl').innerHTML = `من <b>${mLbl(L)}</b> إلى <b>${mLbl(H)}</b>`;
+    if (!fromSlider) { const x = pop.querySelectorAll('[data-sl]'); x[0].value = lo; x[1].value = hi; }
+    ['from', 'to'].forEach(w => { const v = pop.querySelector(`[data-tf="${w}"] .et-tf-v`); v.textContent = a[w] ? fT(a[w]) : '--:--'; v.classList.toggle('et-ph', !a[w]); });
+    pop.querySelector('.et-tf-warn').textContent = lo > hi ? 'وقت «من» بعد وقت «إلى» — مفيش نتايج' : '';
+  }
+  function slide(t) {
+    t.value = Math.round(t.value / 5) * 5;
+    const v = [...pop.querySelectorAll('[data-sl]')].map(i => +i.value), a = Math.min(...v), b = Math.max(...v);
+    st[pk].t = { from: a > 0 ? m2hm(a) : '', to: b < 1440 ? m2hm(b) : '' }; syncTime(true); changed();
+  }
+  function closeTp() { if (tp) tp.remove(); if (ta) ta.classList.remove('et-open'); tp = tw = ta = tmMin = null; }
+  function toggleTp(w, a) {
+    if (tp && tw === w) { closeTp(); return; }
+    closeTp(); tw = w; ta = a; a.classList.add('et-open');
+    const col = (t, s, n, at, f) => `<div class="et-tp-col"><div class="et-tp-hd">${t} <small>${s}</small></div><div class="et-tp-list">${Array.from({ length: n }, (_, i) => `<button type="button" class="et-tp-it" data-${at}="${i}">${f(i)}</button>`).join('')}</div></div>`;
+    tp = document.createElement('div'); tp.className = 'et-tp'; tp.style.zIndex = (cfg.zIndex || 200) + 5; tp.setAttribute('role', 'dialog');
+    tp.innerHTML = `<div class="et-tp-cols">${col('ساعة', 'HH', 24, 'tph', h => `${pad(h % 12 || 12)} ${h < 12 ? 'ص' : 'م'}`)}<div class="et-tp-sep">:</div>${col('دقيقة', 'MM', 60, 'tpm', pad)}</div><div class="et-tp-ft"><button class="et-lnk" type="button" data-tpclear>مسح</button><button class="et-tp-done" type="button" data-tpdone>تم</button></div>`;
+    document.body.appendChild(tp); placeAt(tp, a, 4, false); markTp();
+    tp.querySelectorAll('.et-tp-it.et-on').forEach(b => { const l = b.parentElement; l.scrollTop = b.offsetTop - l.clientHeight / 2 + b.offsetHeight / 2; });
+  }
+  function markTp() {
+    const v = st[pk].t[tw], h = v ? +v.slice(0, 2) : -1, m = v ? +v.slice(3) : tmMin ?? -1;
+    tp.querySelectorAll('[data-tph]').forEach(b => b.classList.toggle('et-on', +b.dataset.tph === h)); tp.querySelectorAll('[data-tpm]').forEach(b => b.classList.toggle('et-on', +b.dataset.tpm === m));
+  }
+  function tpClick(t) {
+    if (t.closest('[data-tpdone]')) { closeTp(); return; }
+    const a = st[pk].t, cur = a[tw], b = t.closest('.et-tp-it');
+    if (t.closest('[data-tpclear]')) { a[tw] = ''; tmMin = null; }
+    else if (!b) return;
+    else if (b.dataset.tph !== undefined) a[tw] = `${pad(b.dataset.tph)}:${cur ? cur.slice(3) : pad(tmMin ?? 0)}`;
+    else if (cur) a[tw] = `${cur.slice(0, 2)}:${pad(b.dataset.tpm)}`;
+    else { tmMin = +b.dataset.tpm; markTp(); return; }                      // دقيقة قبل الساعة → بتستنى
+    syncTime(false); markTp(); changed();
+  }
+
+  /* ═══ تولتيب ═══ */
+  let tip = null;
+  function hideTip() { if (tip) tip.remove(); tip = null; }
+  function showTip(b) {
+    hideTip(); const c = BY[b.dataset.flt]; if (!count(c) || pk === c.key) return;
+    const s = st[c.key].d, x = c.hasDate && rangeOn(s) && (s.preset || s.month);
+    tip = document.createElement('div'); tip.className = 'et-tip';
+    tip.textContent = chipsOf(c).map(([t, k]) => k === 'd' && x ? `${t}: ${dRange(s)}` : t).join(c.type === 'text' ? ' أو ' : c.type === 'list' || c.type === 'number' ? '، ' : ' · ');
+    document.body.appendChild(tip); placeAt(tip, b, 6, true);
+  }
+
+  /* ═══ الأحداث ═══ */
+  on(document, 'click', e => {
+    const t = e.target;
+    if (!(t instanceof Element) || !document.contains(t)) return;           // الهدف اتشال بإعادة رسم → مفيش قرار قفل
+    if (tp && tp.contains(t)) { tpClick(t); return; }
+    if (pop && pop.contains(t)) { if (t.matches('.et-dt-wrap input')) { try { t.showPicker(); } catch (_) { /* iframe */ } } popClick(t); return; }
+    const mine = root.contains(t), f = mine && t.closest('[data-flt]');
+    if (f) { openPop(f.dataset.flt, f); return; }
+    if (pop) closePop();
+    if (!mine) return;
+    let x;
+    if ((x = t.closest('[data-rm]')) && x.closest('.et-chips-zone')) { removeChip(x.dataset.k, x.dataset.rm, x.dataset.v); return; }
+    if (t.closest('[data-clearall]')) { if (anyActive()) clearAll(); return; }
+    if ((x = t.closest('th [data-sort]'))) { toggleSort(x.dataset.sort); return; }
+    if ((x = t.closest('[data-pg]'))) { page += +x.dataset.pg; load(); return; }
+    if (t.closest('[data-retry]')) { load(); return; }
+    if ((x = t.closest('[data-et-act]'))) { const tr = x.closest('tr'); if (cfg.onAction) cfg.onAction(x.dataset.etAct, tr && tb.contains(tr) ? trRow.get(tr) : null, x, e); return; }
+    if (t.closest('.et-tbl-toggle') || (t.closest('.et-tbl-bar') && !t.closest('button,a,input,select,label'))) toggleBody();
+  });
+  function toggleBody() { const c = wrap.classList.toggle('et-collapsed'); togB.classList.toggle('et-open', !c); togB.setAttribute('aria-expanded', String(!c)); }
+  on(document, 'change', e => {
+    const t = e.target; if (!cfg.select || !root.contains(t)) return;
+    if (t.matches('[data-selrow]')) { const k = keyOf(trRow.get(t.closest('tr'))); t.checked ? selKeys.add(k) : selKeys.delete(k); }
+    else if (t.matches('[data-selall]')) view.filter(canSel).forEach(r => t.checked ? selKeys.add(keyOf(r)) : selKeys.delete(keyOf(r)));
+    else return;
+    selSig = selected().map(keyOf).join('\u0000'); selChanged();
+  });
+  on(document, 'input', e => {
+    const t = e.target; if (!pop || !pop.contains(t)) return;
+    const s = st[pk], D = t.dataset;
+    if (D.q !== undefined) { s.q = t.value; t.classList.toggle('et-has-value', !!t.value.trim()); si = -1; pop.querySelector('.et-sugg').innerHTML = suggHtml(pc()); place(); changed(server ? 400 : 0); }
+    else if (D.d) { s.d[D.d] = t.value; s.d.preset = s.d.month = ''; pop.querySelectorAll('.et-pills .et-on,.et-yr-lbl').forEach(b => b.classList.remove('et-on')); changed(); }
+    else if (D.r) { s[D.r] = t.value; if (s.sel.size) { s.sel.clear(); renderList(); } markDim(); changed(server ? 400 : 0); }
+    else if (D.sl !== undefined) slide(t);
+    else if (D.msq !== undefined) { pq = t.value; renderList(); }
+  });
+  on(document, 'keydown', e => {
+    if (e.target instanceof Element && e.target.matches('[data-sort]') && root.contains(e.target) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleSort(e.target.dataset.sort); return; }
+    if (!pop) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (tp) closeTp(); else { const a = anchor; closePop(); a.focus(); } return; }
+    if (!pop.contains(e.target) || e.isComposing) return;
+    const c = pc();
+    if (e.target.matches('[data-ms]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const v = e.target.dataset.ms; popClick(e.target); const n = [...pop.querySelectorAll('[data-ms]')].find(i => i.dataset.ms === v); if (n) n.focus(); return; }
+    if (e.target.matches('[data-q]')) {
+      const sg = [...pop.querySelectorAll('[data-sg]')];
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && sg.length) {
+        e.preventDefault(); si = e.key === 'ArrowDown' ? (si + 1) % sg.length : si <= 0 ? sg.length - 1 : si - 1;
+        sg.forEach((b, n) => b.classList.toggle('et-act', n === si)); sg[si].scrollIntoView({ block: 'nearest' }); return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault(); if (si >= 0 && sg[si]) { pickSugg(c, sg[si].dataset.sgv); return; }
+        if (c.multiTok && qClean(c)) { addTok(c, c.digits ? digitParts(st[pk].q) : [st[pk].q.trim().replace(/\s+/g, ' ')]); return; }
+        closePop();
+      }
+    } else if (e.key === 'Enter' && e.target.matches('[data-r],[data-d]')) { e.preventDefault(); closePop(); }
+  }, true);
+  on(document, 'scroll', e => { hideTip(); if (pop && !(e.target instanceof Node && pop.contains(e.target))) place(); if (tp && !tp.contains(e.target)) closeTp(); }, true);
+  on(window, 'resize', () => { hideTip(); closeTp(); place(); kick(); });
+  on(root, 'mouseover', e => { const b = e.target.closest('[data-flt]'); if (b) showTip(b); else hideTip(); });
+  on(root, 'mouseleave', hideTip);
+
+  /* ═══ عرض الأعمدة — كل الأعمدة متماثلة بالتناسب (W المفضّل · E المعروض) ═══ */
+  const LS = `eco_table_w:${location.pathname}:${cfg.id}`, SIG = COLS.map(c => c.key).join('|'), W = {};
+  let ready = false, drag = null, badge = null, raf = 0, badgeT = 0;
+  const avail = () => scr.clientWidth;
+  const sum = o => COLS.reduce((a, c) => a + o[c.key], 0);
+  function saveW() { try { localStorage.setItem(LS, JSON.stringify({ sig: SIG, w: W })); } catch (_) { /* تخزين معطّل */ } }
+  function loadW() {      // توقيع الأعمدة بيبطّل المحفوظ لوحده لو عمود اتضاف أو اتشال
+    try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); return s && s.sig === SIG && COLS.every(c => s.w[c.key] >= MIN_W && s.w[c.key] <= MAX_W) && sum(s.w) <= Math.max(2 * avail(), 2000) ? s.w : null; } catch (_) { return null; }
+  }
+  function effective(av, pin) {
+    const E = Object.assign({}, W), free = drag && drag.free; if (pin === undefined) pin = drag && !drag.free ? drag.k : null;
+    const S = sum(E);
+    if (S > av && !free) {
+      for (const lim of [SOFT_MIN, MIN_W]) {
+        const need = sum(E) - av; if (need <= 0) break;
+        const ex = COLS.reduce((a, c) => a + (c.key !== pin ? E[c.key] - Math.min(E[c.key], lim) : 0), 0); if (ex <= 0) continue;
+        const r = Math.min(1, need / ex);
+        COLS.forEach(c => { if (c.key !== pin) { const w = E[c.key], f = Math.min(w, lim); E[c.key] = Math.max(f, Math.floor(w - (w - f) * r)); } });
+      }
+      if (sum(E) > av) Object.assign(E, W);
+    } else if (S < av) {
+      const o = COLS.filter(c => c.key !== pin); if (!o.length) return E;
+      const target = av - (pin ? W[pin] : 0), so = o.reduce((a, c) => a + W[c.key], 0);
+      o.forEach(c => { E[c.key] = Math.floor(W[c.key] * target / so); }); E[o[o.length - 1].key] += target - o.reduce((a, c) => a + E[c.key], 0);
+    }
+    return E;
+  }
+  function applyW() {
+    if (!ready || avail() <= 0) return;
+    const E = effective(avail()); qAll('col').forEach(c => { c.style.width = E[c.dataset.c] + 'px'; }); tbl.style.width = sum(E) + 'px';
+  }
+  function initW() {      // القياس بيستنى الجدول يبقى ظاهر وفيه صفوف — تاب مخفي عرضه صفر
+    if (ready || avail() <= 0 || !fontsOk) return;
+    const saved = loadW(); if (!saved && !live.size) return;
+    if (saved) Object.assign(W, saved);
+    else {
+      tbl.classList.add('et-measuring');
+      qAll('th').forEach(th => { const c = BY[th.dataset.col]; W[c.key] = c.width || Math.min(INIT_CAP, Math.max(MIN_W, Math.round(th.getBoundingClientRect().width))); });
+      tbl.classList.remove('et-measuring');
+    }
+    tbl.classList.remove('et-auto'); ready = true;
+  }
+  let fontsOk = !(document.fonts && document.fonts.ready);
+  if (!fontsOk) document.fonts.ready.then(() => { fontsOk = true; initW(); applyW(); });
+  function kick() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!dead) { initW(); applyW(); if (pop) place(); } }); }
+  const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(kick); if (ro) ro.observe(scr);
+  function showBadge(t, ms) { clearTimeout(badgeT); if (!badge) { badge = document.createElement('div'); badge.className = 'et-w-badge'; document.body.appendChild(badge); } badge.textContent = t; if (ms) badgeT = setTimeout(hideBadge, ms); }
+  function hideBadge() { if (badge) badge.remove(); badge = null; }
+  const bake = pin => Object.assign(W, effective(avail(), pin));
+  function capFor(k) { const room = avail() - COLS.reduce((a, c) => a + (c.key !== k ? Math.min(W[c.key], SOFT_MIN) : 0), 0); return room < W[k] ? { cap: MAX_W, free: true } : { cap: Math.min(MAX_W, room), free: false }; }
+  on(root, 'pointerdown', e => {
+    const h = e.target.closest('[data-rz]'); if (!h || !ready || e.button) return;
+    e.preventDefault(); e.stopPropagation(); closePop(); hideTip();
+    const k = h.dataset.rz, prev = Object.assign({}, W); bake(null); const c = capFor(k);
+    drag = { k, prev, moved: false, x: e.clientX, w: W[k], cap: c.cap, free: c.free, sign: getComputedStyle(tbl).direction === 'rtl' ? -1 : 1, h };
+    try { h.setPointerCapture(e.pointerId); } catch (_) { /* متصفح قديم */ }
+    h.classList.add('et-active'); document.body.classList.add('et-col-resizing'); qAll('col').forEach(x => x.classList.toggle('et-hl', x.dataset.c === k)); showBadge(W[k] + ' px');
+  });
+  on(document, 'pointermove', e => {
+    if (!drag) return;
+    const raw = Math.round(drag.w + drag.sign * (e.clientX - drag.x)); if (raw === drag.w && !drag.moved) return;
+    drag.moved = true; W[drag.k] = Math.max(MIN_W, Math.min(drag.cap, raw)); applyW(); showBadge(W[drag.k] + ' px' + (raw > drag.cap && !drag.free ? ' · أقصى مساحة متاحة' : ''));
+  });
+  function endDrag() {
+    if (!drag) return; const d = drag;
+    d.h.classList.remove('et-active'); document.body.classList.remove('et-col-resizing'); qAll('col').forEach(c => c.classList.remove('et-hl'));
+    if (d.moved) bake(d.k); else Object.assign(W, d.prev);
+    drag = null; hideBadge(); applyW(); if (d.moved) saveW();
+  }
+  on(document, 'pointerup', endDrag); on(document, 'pointercancel', endDrag);
+  on(root, 'dblclick', e => {
+    const h = e.target.closest('[data-rz]'); if (!h || !ready) return;
+    const k = h.dataset.rz, i = COLS.findIndex(c => c.key === k); tbl.classList.add('et-measuring');
+    let w = qAll('th')[i].querySelector('.et-th-in').getBoundingClientRect().width;
+    [...tb.children].forEach(tr => { if (tr.children.length !== COLS.length) return; const g = document.createRange(); g.selectNodeContents(tr.children[i]); w = Math.max(w, g.getBoundingClientRect().width); });
+    tbl.classList.remove('et-measuring');
+    const want = Math.max(MIN_W, Math.min(MAX_W, Math.ceil(w + 16))); bake(null); const c = capFor(k);
+    W[k] = Math.max(MIN_W, Math.min(c.cap, want)); bake(k); applyW(); saveW();
+    if (want > c.cap && !c.free) showBadge('العمود وصل لأقصى مساحة متاحة في الكارت', 2500);
+  });
+
+  /* ═══ الواجهة ═══ */
+  const need = k => { if (!st[k]) throw new Error(`EcoTable: مفيش فلتر على العمود ${k}`); return BY[k]; };
+  const api = {
+    id: cfg.id, root, body: tb, mode: server ? 'server' : 'client',
+    setRows: (a) => {
+      rows = Array.isArray(a) ? a : []; cache = new WeakMap(); loaded = true;
+      if (!server && rows.length) FLT.filter(c => st[c.key].sel.size).forEach(c => { const ok = new Set(itemsOf(c).map(i => i.v)); st[c.key].sel.forEach(v => { if (!ok.has(v)) st[c.key].sel.delete(v); }); });
+      paint();
+    },
+    refresh: () => { cache = new WeakMap(); paint(); },
+    reload: (o) => { if (o && o.firstPage) page = 1; return load(); },
+    rows: () => view.slice(), allRows: () => rows.slice(), total: () => server ? total : view.length, isLoaded: () => loaded,
+    params, sortParams, anyActive, selected,
+    clearSelection: () => { selKeys.clear(); if (cfg.select) selChanged(); },
+    getFilter: k => { need(k); return [...st[k].sel]; },
+    setFilter: (k, v) => { const c = need(k); if (c.type !== 'list') throw new Error('EcoTable: setFilter للأعمدة list بس'); st[k].sel = new Set([].concat(v || []).map(String)); if (pk === k) renderList(); changed(0); },
+    filterText: (skip = []) => FLT.filter(c => count(c) && !skip.includes(c.key)).map(c => `${c.fl}: ${chipsOf(c).map(x => x[0]).join('، ')}`).join(' · '),
+    setItems: (k, items) => { need(k).items = items || []; if (pk === k) buildPop(); paintHead(); },
+    items: k => itemsOf(need(k)).map(i => ({ value: i.v, label: i.l, count: i.n })),
+    clear: clearAll, setUpdated: (t) => { $('.et-upd').textContent = t || ''; }, banner: (html) => { $('.et-banner').innerHTML = html || ''; },
+    closePopups: () => { closePop(); hideTip(); },
+    reset: () => {       // خروج الموظف: فلاتر + ترتيب + صفوف + أي رد لسه في الطريق
+      seq++; clearTimeout(timer); if (ctl) ctl.abort(); closePop(); hideTip(); root.classList.remove('et-loading');
+      FLT.forEach(c => { st[c.key] = blank(); }); sort = { key: null, dir: null }; page = 1; rows = []; view = []; total = null; loaded = false; selKeys.clear();
+      api.banner(''); api.setUpdated(''); paint(); $('.et-results-count').textContent = '—';
+    },
+    destroy: () => { api.reset(); dead = true; ac.abort(); if (ro) ro.disconnect(); instances.splice(instances.indexOf(api), 1); root.remove(); },
+  };
+  instances.push(api);
+  paintHead(); stateRow(esc(cfg.emptyText || 'لا توجد بيانات'));
+  if (cfg.rows) api.setRows(cfg.rows);
+  return api;
+}
+EcoTable.version = VERSION; EcoTable.instances = instances; EcoTable.closeAll = () => instances.forEach(i => i.closePopups());
+G.EcoTable = EcoTable;
+})(typeof window !== 'undefined' ? window : globalThis);
+/* ECO-TABLE:js END */
+</script>
 </head>
 <body>
 
@@ -169,12 +1065,17 @@ body {
   width: 100%; max-width: 420px;
   box-shadow: 0 20px 60px rgba(0,0,0,.18);
   animation: modalIn .2s ease; overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
 }
 @keyframes modalIn { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .settings-modal-hdr {
   display: flex; justify-content: space-between; align-items: center;
   padding: 14px 18px; border-bottom: 1px solid var(--border);
   font-size: 15px; font-weight: 700;
+  flex-shrink: 0;
 }
 /* زرار الإغلاق الموحّد — إطار أحمر + خلفية حمراء — لكل النوافذ بلا استثناء */
 .modal-close-x {
@@ -186,7 +1087,8 @@ body {
   font-family: inherit; cursor: pointer; transition: all .15s;
 }
 .modal-close-x:hover { background: var(--red); color: var(--on-accent); border-color: var(--red); }
-.settings-modal-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.settings-modal-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.settings-modal-body > * { flex-shrink: 0; }
 .settings-field  { display: flex; flex-direction: column; gap: 5px; }
 .settings-label  { font-size: 10px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .5px; }
 .settings-input  {
@@ -196,11 +1098,30 @@ body {
   direction: ltr; background: var(--surface); transition: border-color .15s;
 }
 .settings-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.08); }
-.settings-modal-ftr { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+.settings-modal-ftr { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; flex-shrink: 0; }
 .btn-modal-cancel { padding: 8px 14px; background: transparent; color: var(--text-secondary); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-family: inherit; font-size: 12px; cursor: pointer; }
 .btn-modal-cancel:hover { color: var(--text-primary); }
 .btn-modal-save { padding: 8px 18px; background: var(--accent); color: var(--on-accent); border: none; border-radius: var(--radius-sm); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .15s; }
 .btn-modal-save:hover { background: var(--accent-dark); }
+
+/* ── فحص النظام — جوّه نافذة الإعدادات (modals-patterns.md § 1ب) ── */
+.diag-field { border-top: 1.5px solid var(--border); padding-top: 12px; }
+.btn-diag { padding: 9px 14px; background: var(--accent-light); color: var(--accent); border: 1.5px solid var(--accent-border); border-radius: var(--radius-sm); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s; }
+.btn-diag:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover-border); }
+.btn-diag:disabled { opacity: .5; cursor: not-allowed; }
+.diag-result { display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.7; }
+.diag-result:empty { display: none; }
+.diag-summary { padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-2); font-weight: 700; }
+.diag-summary.ok   { background: var(--green-light); border-color: var(--green-border); }
+.diag-summary.warn { background: var(--amber-light); border-color: var(--amber-border); }
+.diag-summary.fail { background: var(--red-light);   border-color: var(--red-border); }
+.diag-row { padding: 2px 8px; border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+.diag-row.fail { background: var(--red-light); }
+.diag-row.warn { background: var(--amber-light); }
+.diag-row summary { cursor: pointer; }
+.diag-val { unicode-bidi: isolate; }
+.diag-long { max-height: 180px; overflow-y: auto; margin-top: 4px; padding: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.diag-long[dir="ltr"] { text-align: left; }
 
 /* ── Modal Shell — About / Changelog / أي نافذة طويلة (UI Standard v2) ──
    ① عرض = 90% من عرض الأداة   ② الهيدر ثابت فوق عند السكرول   ③ ✕ بإطار أحمر */
@@ -336,8 +1257,6 @@ body {
 }
 .login-icon  { font-size: 34px; line-height: 1; margin-bottom: 14px; }
 .login-title { font-size: 19px; font-weight: 900; letter-spacing: -.1px; }
-/* Fixed tool description — always visible, never overwritten by JS */
-.login-desc  { font-size: 13px; color: var(--text-secondary); font-weight: 600; margin-top: 5px; }
 /* Dynamic guidance message — changes based on login state */
 .login-sub   {
   min-height: 22px; margin-top: 4px;
@@ -374,7 +1293,6 @@ body {
 .pin-zone.visible { display: flex; }
 @keyframes pinZoneIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-.pin-label { font-size: 12px; font-weight: 800; color: var(--text-secondary); text-align: right; margin-top: 2px; }
 
 /* ── PIN Slots ─────────────────────────────────────────────── */
 .pin-slots { display: flex; justify-content: center; gap: 9px; direction: ltr; }
@@ -467,127 +1385,127 @@ body {
    كارت واحد بإطار واحد وظل واحد، بينهم خط فاصل بس.
    ⚠️ ممنوع overflow:hidden هنا — بيقص قوايم الفلاتر المنسدلة.
    ═══════════════════════════════════════════════════════════════ */
-.unified-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;}
-.section-divider{border-top:1px solid var(--border);}
+
+
 
 /* ── هيدر الفلاتر — أيقونة بس، بدون كلمة "الفلاتر" ── */
-.flt-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--surface-2);cursor:pointer;user-select:none;transition:background .12s;border-radius:var(--radius) var(--radius) 0 0;}
-.flt-header:hover{background:var(--surface-hover);}
-.flt-header-right{display:flex;align-items:center;gap:10px;}
-.flt-icon{width:34px;height:22.5px;color:var(--text-muted);transition:color .2s;flex-shrink:0;}
-.flt-icon.active{color:var(--accent);}
-.flt-toggle{font-size:13px;color:var(--text-muted);transition:transform .25s;}
-.flt-toggle.open{transform:rotate(180deg);}
-.flt-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px;}
-.flt-body.collapsed{display:none;}
-.flt-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;}
-.flt-g{display:flex;flex-direction:column;gap:4px;}
-.flt-lbl{font-size:11px;font-weight:700;color:var(--text-secondary);}
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* زرار مسح كل الفلاتر — حالتان إلزاميتان */
-.clear-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius-sm);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;height:34px;border:1px solid var(--red-border);color:var(--red);background:var(--red-light);}
-.clear-btn:hover{background:var(--red);color:var(--on-accent);border-color:var(--red);}
-.clear-btn.inactive{border-color:var(--border);color:var(--text-muted);background:var(--surface-2);cursor:not-allowed;opacity:.6;}
-.clear-btn.inactive:hover{background:var(--surface-2);color:var(--text-muted);border-color:var(--border);}
+
+
+
+
 
 /* ── مربع البحث — الأيقونة شمال إلزاميًا (بتعمل overlap مع العربي لو يمين) ── */
-.search-wrap{position:relative;max-width:240px;flex:1;min-width:180px;}
-.search-input{width:100%;border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:8px 12px 8px 34px;font-family:inherit;font-size:13px;height:36px;box-sizing:border-box;outline:none;background:var(--surface);transition:border-color .15s,background .15s;}
-.search-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,.08);}
-.search-input.has-value{border-color:var(--accent);background:var(--accent-light);}
-.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--text-muted);pointer-events:none;}
+
+
+
+
+
 
 /* ── فلتر الاختيار المتعدد (multi-select) — multi-select-filter.md ── */
-.ms-wrap{position:relative;}
-.ms-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:190px;height:34px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);font-family:inherit;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;transition:all .15s;white-space:nowrap;}
-.ms-btn:hover{border-color:var(--accent);}
-.ms-btn.has-selection{border-color:var(--accent);color:var(--accent-dark);background:var(--accent-light);}
-.ms-btn.open{border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,.08);}
-.ms-btn .ms-count{font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--on-accent);background:var(--accent);border-radius:20px;padding:1px 7px;min-width:18px;text-align:center;}
-.ms-btn .ms-arrow{font-size:9px;color:var(--text-muted);transition:transform .2s;flex-shrink:0;}
-.ms-btn.open .ms-arrow{transform:rotate(180deg);}
-.ms-menu{position:absolute;top:calc(100% + 4px);right:0;z-index:200;width:280px;max-width:80vw;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-sm);box-shadow:0 8px 28px rgba(0,0,0,.14);display:none;flex-direction:column;overflow:hidden;}
-.ms-menu.open{display:flex;}
-.ms-ftr-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--border);background:var(--surface-2);}
-.ms-ftr-clear{font-size:11.5px;font-weight:700;color:var(--red);background:none;border:none;cursor:pointer;padding:4px 6px;border-radius:5px;}
-.ms-ftr-clear:hover{background:var(--red-light);}
-.ms-ftr-count{font-size:11px;color:var(--text-muted);}
-.ms-selectall-row{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--border);background:var(--surface-2);font-size:12px;font-weight:700;cursor:pointer;user-select:none;}
-.ms-selectall-row:hover{background:var(--surface-hover);}
-.ms-list{max-height:240px;overflow-y:auto;padding:4px;}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .ms-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;font-size:12.5px;cursor:pointer;user-select:none;transition:background .1s;}
 .ms-item:hover{background:var(--surface-2);}
 .ms-item.checked{background:var(--accent-light);}
-.ms-item input[type=checkbox],.ms-selectall-row input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--accent);flex-shrink:0;}
-.ms-item .ms-item-label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.ms-empty{padding:18px;text-align:center;font-size:12px;color:var(--text-muted);}
+.ms-item input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--accent);flex-shrink:0;}
+
+
 
 /* ── Chips — سطر لكل فلتر، واسم الفلتر مرة واحدة في أول السطر ── */
-.ms-chips-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
-.ms-chips-row:empty{display:none;}
-.chips-label{font-size:11.5px;font-weight:700;color:var(--text-secondary);white-space:nowrap;}
-.ms-chip{display:flex;align-items:center;gap:5px;background:var(--accent-light);color:var(--accent-dark);border:1px solid var(--accent-border);border-radius:20px;padding:3px 6px 3px 10px;font-size:11.5px;font-weight:600;}
-.ms-chip button{border:none;background:rgba(37,99,235,.15);color:var(--accent-dark);width:16px;height:16px;border-radius:50%;font-size:11px;cursor:pointer;line-height:1;}
-.ms-chip button:hover{background:var(--accent);color:var(--on-accent);}
+
+
+
+
+
+
 
 /* ── الفترة السريعة ── */
-.log-date-wrap input[type=date]{border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:0 10px;height:36px;font-family:var(--font-mono);font-size:12.5px;background:var(--surface);color:var(--text-primary);outline:none;cursor:pointer;}
-.log-date-wrap input[type=date]:focus{border-color:var(--accent);}
-.log-date-wrap input[type=date]:not(.empty){border-color:var(--accent);background:var(--accent-light);color:var(--accent-dark);}
-.log-preset-wrap{position:relative;}
-.log-preset-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:150px;height:36px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);font-family:inherit;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;transition:all .15s;}
-.log-preset-btn:hover{border-color:var(--accent);}
-.log-preset-btn.has-preset{border-color:var(--accent);color:var(--accent-dark);background:var(--accent-light);}
-.log-preset-btn .pr-arrow{font-size:9px;color:var(--text-muted);transition:transform .2s;}
-.log-preset-btn.open .pr-arrow{transform:rotate(180deg);}
-.log-preset-menu{position:absolute;top:calc(100% + 4px);right:0;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-sm);box-shadow:0 8px 28px rgba(0,0,0,.14);z-index:200;min-width:190px;padding:4px;display:none;}
-.log-preset-menu.open{display:block;}
-.log-preset-item{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:6px;font-size:12.5px;cursor:pointer;}
-.log-preset-item:hover{background:var(--surface-2);}
-.log-preset-item.active{background:var(--accent-light);color:var(--accent-dark);font-weight:700;}
-.log-preset-item .pr-check{opacity:0;font-size:11px;}
-.log-preset-item.active .pr-check{opacity:1;}
-.log-preset-sep{height:1px;background:var(--border);margin:4px 2px;}
-.log-preset-clear{color:var(--red);font-weight:700;}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ── صف الجدول: النتائج + الأكشنز + الطي ── */
-.tbl-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--surface-2);cursor:pointer;user-select:none;transition:background .12s;flex-wrap:wrap;}
-.tbl-bar:hover{background:var(--surface-hover);}
-.tbl-bar-right,.tbl-bar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.tbl-toggle{font-size:13px;color:var(--text-muted);transition:transform .25s;}
-.tbl-toggle.open{transform:rotate(180deg);}
-.results-wrap{display:flex;align-items:center;gap:8px;}
-.results-label{font-size:14px;font-weight:800;color:var(--text-primary);white-space:nowrap;}
-.results-count{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:34px;padding:0 10px;font-family:var(--font-mono);font-size:17px;font-weight:800;color:var(--purple);background:var(--purple-light);border:1.5px solid var(--purple-border);border-radius:var(--radius-sm);}
-.log-stat-chip{font-size:11px;font-weight:600;color:var(--text-secondary);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px 10px;}
-.log-stat-chip strong{color:var(--text-primary);font-family:var(--font-mono);}
+
+
+
+
+
+
+
+
+
+
 .act-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius-sm);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;border:1px solid var(--green-border);color:var(--green);background:var(--green-light);}
 .act-btn:hover:not(:disabled){background:var(--green);color:var(--on-accent);}
 .act-btn:disabled{opacity:.5;cursor:not-allowed;}
 /* زرار الخطر (مسح السجلات) — أحمر دايمًا، ويتفعّل بعد التحديد بس */
 .act-btn.danger{border-color:var(--red-border);color:var(--red);background:var(--red-light);}
 .act-btn.danger:hover:not(:disabled){background:var(--red);color:var(--on-accent);border-color:var(--red);}
-.sel-col{width:34px;padding-inline:6px !important;}
-.sel-col input{width:15px;height:15px;cursor:pointer;accent-color:var(--accent);}
-.data-table tbody tr.row-selected{background:var(--accent-light);}
-.tbl-body-wrap{overflow:hidden;transition:max-height .3s ease;border-radius:0 0 var(--radius) var(--radius);}
-.tbl-body-wrap.collapsed{max-height:0;}
-.tbl-scroll{overflow-x:auto;}
+
+
+
+
+
+
 
 /* ── الجدول نفسه — design-system.md § Data Tables ──
    كل الخلايا متوسطة (هيدر وجسم)، خطوط رأسية خفيفة، ومفيش عرض ثابت للأعمدة */
-.data-table{width:100%;border-collapse:collapse;font-size:12.5px;}
-.data-table thead th{position:sticky;top:0;background:var(--surface-2);padding:9px 10px;font-size:11.5px;font-weight:700;color:var(--text-secondary);border-bottom:1px solid var(--border-strong);text-align:center;white-space:nowrap;border-inline-start:1px solid var(--border);z-index:1;}
-.data-table tbody td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle;border-inline-start:1px solid var(--border);}
-.data-table thead th:first-child,.data-table tbody td:first-child{border-inline-start:none;}
-.data-table tbody tr:hover{background:var(--surface-2);}
+
+
+
+
+
 .td-mono{font-family:var(--font-mono);direction:ltr;}
 .td-notes{max-width:340px;text-align:right;font-size:11.5px;color:var(--text-secondary);line-height:1.6;word-break:break-word;}
-.sortable-th{cursor:pointer;user-select:none;transition:background .12s,color .12s;}
-.sortable-th:hover{background:var(--accent-light);color:var(--accent-dark);}
-.sortable-th.sorted{background:var(--accent-light);color:var(--accent-dark);}
-.sort-icon{display:inline-block;font-size:10px;color:var(--accent);font-weight:900;}
-.sort-icon.active{margin-inline-start:4px;}
+
+
+
+
+
 
 /* بادج نوع العملية */
 .log-type-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap;}
@@ -612,12 +1530,12 @@ body {
 .export-warn{margin:0;padding:10px 14px;background:var(--amber-light);border-bottom:1px solid var(--amber);color:var(--amber-dark);font-size:13px;font-weight:600;line-height:1.7;}
 
 /* صفحات السجل */
-.pagination-row{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-top:1px solid var(--border);flex-wrap:wrap;}
-.page-info{font-size:12px;color:var(--text-secondary);font-family:var(--font-mono);padding:0 8px;}
-.page-btn{padding:6px 14px;border-radius:7px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-body);color:var(--text-primary);transition:background .15s,border-color .15s;}
-.page-btn:hover:not(:disabled){background:var(--accent-light);border-color:var(--accent);color:var(--accent);}
-.page-btn:disabled{opacity:.4;cursor:not-allowed;}
-.log-empty{padding:40px;text-align:center;color:var(--text-muted);font-size:13px;}
+
+
+
+
+
+
 .loading-spinner{width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
 @keyframes spin{to{transform:rotate(360deg)}}
 
@@ -682,38 +1600,34 @@ body {
 .rq-table { width:100%; border-collapse:collapse; font-size:12px; }
 .rq-table th, .rq-table td { padding:6px 8px; border-bottom:1px solid var(--border); text-align:start; }
 .rq-table th { color:var(--text-secondary); font-weight:600; }
-'
-/* ─── فلاتر رأس العمود + القائمة العائمة + مقبض العرض (data-table-standard §2/§9ب) ─── */
-.chips-wrap { padding: 0 14px; display: flex; flex-direction: column; gap: 6px; }
-.chips-wrap:has(.ms-chip) { padding: 10px 14px; }
-.tbl-scroll { max-height: 70vh; overflow: auto; }
-.data-table thead th { position: sticky; top: 0; z-index: 5; }
-.th-in { display: inline-flex; align-items: center; gap: 5px; }
-.th-label { cursor: pointer; user-select: none; padding: 2px 4px; border-radius: 5px; transition: background .12s, color .12s; }
-.th-label:hover, th.sorted .th-label { background: var(--accent-light); color: var(--accent-dark); }
-.sortable-th:hover, .sortable-th.sorted { background: var(--surface-2); color: var(--text-secondary); }
-.th-flt { min-width: 22px; height: 22px; padding: 0 3px; border: 1px solid transparent; border-radius: 6px; background: transparent;
-  color: var(--text-muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 800; }
-.th-flt svg { width: 14px; height: 14px; }
-.th-flt:hover { background: var(--accent-light); color: var(--accent); }
-th.flt-on .th-flt { background: var(--accent-light); border-color: var(--accent-border); color: var(--accent); }
-.data-table thead th { position: sticky; }
-.col-rs { position: absolute; inset-block: 0; inset-inline-end: 0; width: 6px; cursor: col-resize; }
-.col-rs:hover, body.col-resizing .col-rs { background: var(--accent-border); }
-body.col-resizing { user-select: none; cursor: col-resize; }
-.pop { position: fixed; z-index: 200; min-width: 220px; max-width: 300px; background: var(--surface); border: 1px solid var(--border-strong);
-  border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.16); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-.pop-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.pop-count { font-size: 11px; color: var(--text-muted); }
-.pop .clear-btn { height: 30px; padding: 4px 10px; font-size: 12px; }
-.pop-input { width: 100%; padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font: inherit; font-size: 12.5px; background: var(--surface); color: var(--text-primary); }
-.pop-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; }
-.pop-item { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 6px; cursor: pointer; font-size: 12.5px; text-align: start; }
-.pop-item:hover { background: var(--surface-2); }
-.pop-item.checked { background: var(--accent-light); color: var(--accent-dark); font-weight: 600; }
-.pop-empty { padding: 12px; text-align: center; color: var(--text-muted); font-size: 12px; }
-.pop-dates { display: flex; gap: 8px; }
-.pop-dates label { flex: 1; font-size: 11px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 3px; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </style>
 
 <!-- ══ HTML ══════════════════════════════════════════════════════ -->
@@ -762,10 +1676,11 @@ body.col-resizing { user-select: none; cursor: col-resize; }
         <input type="password" class="settings-input" id="cfgSecret" />
       </div>
       <!-- زرار الفحص الذاتي — إلزامي لأي أداة بتكتب -->
-      <div class="settings-field" style="border-top:1.5px solid var(--border);padding-top:12px;">
+      <!-- فحص النظام — آخر عنصر دايمًا (modals-patterns.md § 1ب) -->
+      <div class="settings-field diag-field">
         <label class="settings-label">فحص النظام</label>
-        <button class="btn-modal-cancel" id="diagBtn" onclick="runDiag()">🩺 افحص الأداة والاتصالات</button>
-        <div id="diagResult" style="margin-top:10px;font-size:12px;line-height:1.7;"></div>
+        <button type="button" class="btn-diag" id="diagBtn" onclick="runDiag()">🩺 افحص الأداة والاتصالات</button>
+        <div class="diag-result" id="diagResult" aria-live="polite"></div>
       </div>
     </div>
     <div class="settings-modal-ftr">
@@ -785,8 +1700,23 @@ body.col-resizing { user-select: none; cursor: col-resize; }
     <div class="eco-modal-body">
       <!-- Latest version — blue badge (النص من TOOL_VERSION) -->
       <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge" id="clLatestBadge">1.9.0</span>
+          <span class="cl-ver-date">28-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>تاب «سجل العمليات» على محرّك الجدول الموحّد: الفلاتر والترتيب والعدّ والصفحات زي ما هي من السيرفر، وعرض الأعمدة بيتحفظ، وفشل التحميل بيظهر جوّه الجدول بزرار «إعادة المحاولة». التحديد والمسح والتصدير بنفس النداءات بالظبط.</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>نافذة الإعدادات مابقتش بتطلع برّه الشاشة لما نتيجة «فحص النظام» تطوّل: العنوان و✕ و«حفظ» ثابتين، والجسم بس هو اللي بيتمرر.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>«فحص النظام» بقى بالعرض الموحّد: ملخص بالعدد فوق، الفشل أولًا، والقيم الطويلة مطوية.</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>زرار الموظف فوق (👤) كان بيفضل «—» بعد الدخول — دلوقتي بيعرض اسم الموظف، وبيرجع «—» بعد الخروج.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>شاشة الدخول: سطر الوصف الثابت والإرشاد المكرر فوق الخانات اتشالوا، والنص بقى «الرقم السري».</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>اختيار سريع في شاشة الدخول: آخر موظفين دخلوا على الجهاز ده بيظهروا كأزرار فوق القايمة — والضغط بيعدّي على نفس تحقق الحساب.</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>رسالة «الحساب موقوف» و«المستخدم غير موجود» بقت بتظهر فعلًا، والقايمة والكيباد مقفولين لحد ما التحقق يرجع.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
           <div class="cl-version-row">
-            <span class="cl-ver-badge" id="clLatestBadge">v1.8.0</span>
+            <span class="cl-ver-badge old">v1.8.0</span>
             <span class="cl-ver-date">07-12-2026</span>
           </div>
           <ul class="cl-items">
@@ -953,7 +1883,7 @@ body.col-resizing { user-select: none; cursor: col-resize; }
         <div class="about-sec-body">
           <h4>FEATURE MAP</h4>
           <ul>
-            <li><code>§AUTH</code> — Universal D1 Auth (check_employee / register_pin / verify_employee / log_logout)</li>
+            <li><code>§AUTH</code> — Universal D1 Auth (check_employee / register_pin / verify_employee / log_logout) + اختيار سريع لآخر موظفين دخلوا</li>
             <li><code>§IDLE-JS</code> — الخروج التلقائي لعدم النشاط (<code>IDLE_TIMEOUT_MIN = 60</code>) + <code>performLogout(reason)</code> (Standards #52)</li>
             <li><code>§TOOL-JS::bulkSync</code> — تشغيل مزامنة شاملة صفحة صفحة عن طريق <code>bulk_sync_all</code> + cursor، مع انتظار واستئناف تلقائي عند 429 (<code>runBulkSyncLoop</code> · <code>resumeBulkSync</code>)</li>
             <li><code>§LOG-ENDPOINTS</code> — get_logs / get_logs_count / get_logs_export (فلترة + عدّ + ترتيب من السيرفر)</li>
@@ -961,22 +1891,19 @@ body.col-resizing { user-select: none; cursor: col-resize; }
             <li><code>§CONFIG::esc</code> — تهريب أي قيمة جاية من الـ API قبل <code>innerHTML</code></li>
             <li><code>apiRequest</code> — مهلة 90 ثانية + تفريق أنواع الفشل (Worker / CORS / رد مش JSON)</li>
             <li><code>checkWorkerVersion</code> — تحذير لو نسخة الـ Worker أقدم من <code>MIN_WORKER_VERSION</code></li>
-            <li><code>§LOG-JS::multiSelect</code> — فلاتر الاختيار المتعدد + chips</li>
-            <li><code>§LOG-JS::sort</code> — الترتيب على رأس العمود (٣ حالات) بيتبعت للـ Worker</li>
-            <li><code>§LOG-JS::delete</code> — اختيار صفوف + «🚨 مسح السجلات» (المحدد بس) (تأكيد بالأرقام + قفل أثناء العملية)</li>
-            <li><code>§LOG-JS::render</code> — جدول السجل + بادج النتيجة من <code>extra.result</code></li>
+            <li><code>§LOG-JS</code> — جدول السجل <code>logTable</code> على محرّك <code>EcoTable</code> المشترك: فلاتر رأس العمود + chips + الترتيب (٣ حالات) + الصفحات، كلها بتتبعت للـ Worker · بادج النتيجة من <code>extra.result</code></li>
+            <li><code>§LOG-JS::delete</code> — اختيار صفوف الصفحة المعروضة + «🚨 مسح السجلات» (المحدد بس) (تأكيد بالأرقام + قفل أثناء العملية)</li>
             <li><code>§SHELL-JS::askConfirm</code> — تأكيد بيوصف الأثر قبل أي كتابة</li>
             <li><code>§SHELL-JS::updateLock</code> — قفل الأزرار أثناء المزامنة الشاملة</li>
-            <li><code>§SHELL-JS::diag</code> — <code>runDiag()</code> + <code>diagRows()</code> (بتفهم شكلي الـ checks)</li>
+            <li><code>§SHELL-JS::diag</code> — <code>runDiag()</code> + العرض الموحّد <code>renderDiag()</code> (ملخص · الفشل أولًا · القيم الطويلة مطوية · بيفهم شكلي الـ checks) — نافذة الإعدادات ارتفاعها محدود والجسم بيتمرر</li>
           </ul>
 
           <h4>KEY VARIABLES</h4>
           <ul>
             <li><code>currentEmployee</code> — في الذاكرة فقط (لا localStorage)</li>
             <li><code>WORKER_URL</code> — ثابت في الكود، مش حقل إعدادات ولا localStorage (Standards #28)</li>
-            <li><code>LS_SECRET = 'stylebox_price_sync_worker_secret'</code> — المفتاح الوحيد في localStorage</li>
-            <li><code>msState</code> — حالة فلاتر الاختيار المتعدد (نوع العملية · الموظف)</li>
-            <li><code>logSortBy / logSortDir</code> — الترتيب الحالي، بيتبعت لـ <code>get_logs</code> بس</li>
+            <li><code>LS_SECRET = 'stylebox_price_sync_worker_secret'</code> — السر في localStorage، ومعاه <code>stylebox_price_sync_recent_users</code> (آخر موظفين للاختيار السريع — أسماء بس) وعرض أعمدة السجل من المحرّك</li>
+            <li><code>logTable</code> — جدول السجل على محرّك <code>EcoTable</code> (وضع server): الفلاتر والترتيب (<code>sortBy</code> = مفاتيح <code>LOG_SORT_COLUMNS</code>) والصفحات والتحديد</li>
             <li><code>BULK_PAGE_HINT = 40</code> · <code>WP_BATCH_HINT = 20</code> — للعرض في نافذة التأكيد بس؛ السلطة <code>BULK_SYNC_PAGE_SIZE</code> و<code>WP_BATCH_SIZE</code> في الـ Worker</li>
             <li><code>BULK_BACKOFF_SEC = [90, 120, 150]</code> · <code>BULK_PAGE_GAP_MS = 1500</code> — انتظار الـ 429 والفاصل بين الصفحات</li>
             <li><code>bulkCursor / bulkPages / bulkScanned / bulkLinked</code> — حالة المزامنة الشاملة، في الذاكرة فقط (بترجع للصفر لو الصفحة اتقفلت أو حصل خطأ)</li>
@@ -984,7 +1911,7 @@ body.col-resizing { user-select: none; cursor: col-resize; }
             <li><code>MIN_WORKER_VERSION</code> — أقل نسخة Worker الواجهة دي بتشتغل معاها (مالهاش أي علاقة بـ TOOL_VERSION)</li>
             <li><code>IDLE_TIMEOUT_MIN</code> — 60 دقيقة لكل الأدوات بلا استثناء (ممنوع تغييرها لأداة بعينها)</li>
             <li><code>LOG_PAGE_SIZE = 100</code> · <code>API_TIMEOUT_MS = 90000</code></li>
-            <li><code>logParams()</code> — مصدر واحد لفلاتر السجل، بتستخدمه التلات نداءات</li>
+            <li><code>logTable.params()</code> — مصدر واحد لفلاتر السجل، بيستخدمه العرض والعدّ والتصدير</li>
           </ul>
 
           <h4>NOTES</h4>
@@ -1059,7 +1986,6 @@ body.col-resizing { user-select: none; cursor: col-resize; }
     <div class="login-top">
       <div class="login-icon">💰</div>
       <div class="login-title">مزامنة الأسعار — Stylebox</div>
-      <div class="login-desc">مزامنة أسعار الـ variants من شوبيفاي لـ WooCommerce (stylebox.online)</div>
       <div class="login-sub" id="loginSub"></div><!-- dynamic — فاضي في mode='employee' -->
     </div>
 
@@ -1068,8 +1994,13 @@ body.col-resizing { user-select: none; cursor: col-resize; }
       <!-- Employee dropdown -->
       <!-- ⚠️ الإرشاد **مرة واحدة** جوّه الـ placeholder: مفيش <label> فوق
            القائمة، و#loginSub فاضي في mode='employee' (Standards #34) -->
+      <!-- Quick-pick chips (Standards #58) — آخر موظفين دخلوا على الجهاز ده؛ الضغط بيعدّي على handleEmployeeChange() -->
+      <div class="quick-pick" id="quickPick" style="display:none;">
+        <div class="quick-pick-label">اختيار سريع</div>
+        <div class="quick-pick-row" id="quickPickRow"></div>
+      </div>
       <div class="login-field">
-        <select id="loginSelect" onchange="handleEmployeeChange()" disabled>
+        <select aria-label="اختيار الموظف" id="loginSelect" onchange="handleEmployeeChange()" disabled>
           <option value="">اختر اسمك للمتابعة</option>
         </select>
         <div class="login-status warn" id="loginStatus">الإعدادات غير مكتملة — افتح الإعدادات أولاً.</div>
@@ -1081,7 +2012,6 @@ body.col-resizing { user-select: none; cursor: col-resize; }
 
       <!-- PIN zone — STEP 2: hidden until an employee is selected -->
       <div class="pin-zone" id="pinZone">
-        <div class="pin-label" id="pinLabel">أدخل الـ PIN</div>
 
         <!-- 4 PIN slots -->
         <div class="pin-slots" id="pinSlots">
@@ -1113,7 +2043,7 @@ body.col-resizing { user-select: none; cursor: col-resize; }
 
         <!-- Back button — visible only in confirm mode -->
         <button class="login-secondary" id="loginSecondaryBtn"
-                onclick="restartNewPinFlow()">الرجوع لإدخال PIN جديد</button>
+                onclick="restartNewPinFlow()">الرجوع لإدخال رقم سري جديد</button>
       </div>
 
     </div>
@@ -1207,78 +2137,8 @@ body.col-resizing { user-select: none; cursor: col-resize; }
      المعيار الكامل → references/data-table-standard.md
      ══════════════════════════════════════════════════════════════ -->
 <div id="logTabContent" style="display:none;">
-  <div class="unified-section">
-
-    <!-- ─── هيدر الفلاتر: سهم الطي أول عنصر أقصى اليمين، وأيقونة بدون نص ─── -->
-    <!-- الفلاتر في رؤوس الأعمدة (th-flt) — الحالة في inputs مخفية -->
-    <input type="hidden" id="logSearch">
-    <input type="hidden" id="logSearchNotes">
-    <input type="hidden" id="logFilterDateFrom">
-    <input type="hidden" id="logFilterDateTo">
-
-    <!-- ─── صف الجدول: النتائج + الأكشنز (كل زرار فيه stopPropagation) ─── -->
-    <div class="tbl-bar" onclick="toggleLogTable()">
-      <div class="tbl-bar-right">
-        <span class="tbl-toggle open" id="tblToggleIcon">▲</span>
-        <div class="results-wrap">
-          <span class="results-label">النتائج:</span>
-          <span class="results-count" id="logFilteredCount">—</span>
-        </div>
-        <div class="log-stat-chip">إجمالي السجل: <strong id="logTotalCount">—</strong></div>
-      </div>
-      <div class="tbl-bar-left">
-        <button class="clear-btn inactive" id="clearAllBtn" onclick="event.stopPropagation(); clearLogFilters();">✕ مسح كل الفلاتر</button>
-        <button class="act-btn" onclick="event.stopPropagation(); reloadLogFromFirstPage();">↺ تحديث</button>
-        <button class="act-btn" id="logExportBtn"
-          onclick="event.stopPropagation(); exportLogXLSX();">⬇ تصدير XLSX</button>
-        <button class="act-btn danger" id="logDeleteBtn" disabled
-          onclick="event.stopPropagation(); deleteSelectedLogs();">🚨 مسح السجلات</button>
-      </div>
-    </div>
-
-    <!-- بانر التصدير المقصوص — ثابت، بيتمسح مع أي تغيير في الفلاتر -->
-    <div id="logExportWarn" class="export-warn" style="display:none;"></div>
-
-    <div class="chips-wrap">
-      <div class="ms-chips-row" id="chipsRow-type"></div>
-      <div class="ms-chips-row" id="chipsRow-emp"></div>
-      <div class="ms-chips-row" id="chipsRow-search"></div>
-      <div class="ms-chips-row" id="chipsRow-notes"></div>
-      <div class="ms-chips-row" id="chipsRow-date"></div>
-    </div>
-
-    <div class="tbl-body-wrap" id="logTableWrap">
-      <div class="tbl-scroll">
-        <table class="data-table" id="logTable">
-          <thead>
-            <tr>
-              <th class="sel-col"><input type="checkbox" id="logSelAll" onchange="toggleLogSelectAll(this.checked)"></th>
-              <!-- ⚠️ data-sort-key لازم يطابق LOG_SORT_COLUMNS في الـ Worker حرفيًا -->
-              <th class="sortable-th" data-sort-key="date" data-fk="date"><div class="th-in"><span class="th-label" onclick="toggleLogSort('date')">التاريخ<span class="sort-icon" data-sort-key="date"></span></span><button class="th-flt" data-flt="date" aria-label="فلتر التاريخ" onclick="event.stopPropagation(); openPop('date', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 4 21 4 14 12.5 14 20 10 18 10 12.5 3 4"></polygon></svg><b class="th-cnt"></b></button></div><span class="col-rs" aria-hidden="true"></span></th>
-              <th class="sortable-th" data-sort-key="time"><div class="th-in"><span class="th-label" onclick="toggleLogSort('time')">الوقت<span class="sort-icon" data-sort-key="time"></span></span></div><span class="col-rs" aria-hidden="true"></span></th>
-              <th class="sortable-th" data-sort-key="employee" data-fk="emp"><div class="th-in"><span class="th-label" onclick="toggleLogSort('employee')">الموظف<span class="sort-icon" data-sort-key="employee"></span></span><button class="th-flt" data-flt="emp" aria-label="فلتر الموظف" onclick="event.stopPropagation(); openPop('emp', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 4 21 4 14 12.5 14 20 10 18 10 12.5 3 4"></polygon></svg><b class="th-cnt"></b></button></div><span class="col-rs" aria-hidden="true"></span></th>
-              <th class="sortable-th" data-sort-key="type" data-fk="type"><div class="th-in"><span class="th-label" onclick="toggleLogSort('type')">نوع العملية<span class="sort-icon" data-sort-key="type"></span></span><button class="th-flt" data-flt="type" aria-label="فلتر نوع العملية" onclick="event.stopPropagation(); openPop('type', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 4 21 4 14 12.5 14 20 10 18 10 12.5 3 4"></polygon></svg><b class="th-cnt"></b></button></div><span class="col-rs" aria-hidden="true"></span></th>
-              <th class="sortable-th" data-sort-key="sku" data-fk="search"><div class="th-in"><span class="th-label" onclick="toggleLogSort('sku')">SKU<span class="sort-icon" data-sort-key="sku"></span></span><button class="th-flt" data-flt="search" aria-label="فلتر SKU" onclick="event.stopPropagation(); openPop('search', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 4 21 4 14 12.5 14 20 10 18 10 12.5 3 4"></polygon></svg><b class="th-cnt"></b></button></div><span class="col-rs" aria-hidden="true"></span></th>
-              <th class="sortable-th" data-sort-key="result"><div class="th-in"><span class="th-label" onclick="toggleLogSort('result')">النتيجة<span class="sort-icon" data-sort-key="result"></span></span></div><span class="col-rs" aria-hidden="true"></span></th>
-              <th>السعر قبل ← بعد<span class="col-rs" aria-hidden="true"></span></th>
-              <th data-fk="notes">ملاحظات<div class="th-in"><button class="th-flt" data-flt="notes" aria-label="فلتر ملاحظات" onclick="event.stopPropagation(); openPop('notes', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 4 21 4 14 12.5 14 20 10 18 10 12.5 3 4"></polygon></svg><b class="th-cnt"></b></button></div><span class="col-rs" aria-hidden="true"></span></th>
-            </tr>
-          </thead>
-          <tbody id="logTableBody">
-            <tr><td colspan="9"><div class="log-empty">اضغط تحديث لتحميل السجل</div></td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Pagination — 100 صف في الصفحة -->
-      <div class="pagination-row" id="paginationRow" style="display:none;">
-        <button class="page-btn" id="btnPrevPage" onclick="goPage(-1)">→ السابق</button>
-        <span class="page-info" id="pageInfo"></span>
-        <button class="page-btn" id="btnNextPage" onclick="goPage(1)">التالي ←</button>
-      </div>
-    </div>
-
-  </div>
+  <!-- الجدول كله (نتايج · فلاتر رأس العمود · chips · صفحات · تحديد) بيرسمه محرّك EcoTable — الإعدادات في §LOG-JS -->
+  <div id="logTableMount"></div>
 </div>
 
 </div><!-- /.container -->
@@ -1293,7 +2153,7 @@ body.col-resizing { user-select: none; cursor: col-resize; }
 // ── Config ────────────────────────────────────────────────────
 // نسخة الواجهة — مصدر **واحد** بيملّي زرار الهيدر وبادج الـ Changelog عن طريق
 // renderVersionUI(). (نص النسخة في شاشة الدخول — Standards #24 — لسه مطلوب.)
-const TOOL_VERSION = '1.8.0';
+const TOOL_VERSION = '1.9.0';
 
 // عدد الـ variants في صفحة المزامنة الشاملة — **للعرض في نافذة التأكيد بس**.
 // السلطة الحقيقية BULK_SYNC_PAGE_SIZE في الـ Worker؛ لو اتغيّرت هناك، الرقم
@@ -1428,37 +2288,97 @@ function setUpdateLock(on) {
 //    PRICE_DIFFERENCE (var مش سر، وهي الفخ اللي محتاج يتشاف بالعين).
 // ⚠️ بيفهم شكلين للـ checks: مصفوفة (المعتمد) وكائن (أدوات قديمة) — عشان
 //    for…of على كائن بيرمي ويوقّف الفحص كله.
+// ── §SHELL-JS::diag — فحص النظام (modals-patterns.md § 1ب) ─────
+const DIAG_LONG  = 120;   // قيمة ✅/ℹ️ أطول من كده بتتطوي. ❌ و⚠️ مابيتطووش أبدًا
+const DIAG_ORDER = { fail: 0, warn: 1, ok: 2, info: 3 };
+const DIAG_ICON  = { fail: '❌', warn: '⚠️', ok: '✅', info: 'ℹ️' };
+
+// بيفهم شكلين checks (مصفوفة · كائن) — ecommoda-worker-builder § شكل checks
 function diagRows(checks) {
+  if (Array.isArray(checks)) return checks.map(c => ({
+    // من غير ok = معلومة، مش نجاح
+    state: c?.ok == null ? 'info' : (c.ok ? 'ok' : 'fail'),
+    label: String(c?.label ?? c?.name ?? '—'),
+    value: c?.detail,
+  }));
   if (!checks) return [];
-  if (Array.isArray(checks)) return checks.map(c => ({ icon: c.ok ? '✅' : '❌', label: c.label || c.name || '', detail: c.detail }));
-  if (typeof checks !== 'object') return [{ icon: 'ℹ️', label: String(checks), detail: '' }];
+  if (typeof checks !== 'object') return [{ state: 'info', label: 'checks', value: checks }];
   return Object.entries(checks).map(([k, v]) => {
-    const txt = (v && typeof v === 'object') ? JSON.stringify(v) : String(v);
-    let icon = 'ℹ️';                       // معلومة — **مش** نجاح
-    if (/(Error|Warning)$/.test(k))      icon = '⚠️';
-    else if (/^FAILED/i.test(txt))       icon = '❌';
-    else if (txt === 'ok' || v === true) icon = '✅';
-    else if (v === false)                icon = '❌';
-    return { icon, label: k, detail: txt };
+    let state = 'info';
+    if (/(Error|Warning)$/.test(k))        state = 'warn';
+    else if (/^FAILED/i.test(String(v)))   state = 'fail';
+    else if (v === 'ok' || v === true)     state = 'ok';
+    else if (v === false)                  state = 'fail';
+    return { state, label: k, value: v };
   });
+}
+
+function diagItemHtml(r) {
+  const v = r.value;
+  const text = v == null ? ''
+    : Array.isArray(v) && v.every(x => typeof x !== 'object') ? v.join(', ')
+    : typeof v === 'object' ? JSON.stringify(v) : String(v);
+  // bdi إلزامي: ℹ حرف LTR، فمن غير العزل الأيقونة والعدد بيتلخبطوا جنب اسم إنجليزي
+  const head = `<bdi>${DIAG_ICON[r.state]}</bdi> <b><bdi>${esc(r.label)}</bdi></b>`;
+  if (!text) return `<div class="diag-row ${r.state}">${head}</div>`;
+
+  const dir = /[\u0600-\u06FF]/.test(text) ? 'rtl' : 'ltr';   // القيم الإنجليزي LTR
+  const foldable = (r.state === 'ok' || r.state === 'info') && text.length > DIAG_LONG;
+  if (!foldable)
+    return `<div class="diag-row ${r.state}">${head} — <span class="diag-val" dir="${dir}">${esc(text)}</span></div>`;
+
+  const parts = text.split(/\s*[,،]\s*/).filter(Boolean).length;
+  const size = parts > 5 ? `${parts.toLocaleString('en-US')} عنصر`
+                         : `${text.length.toLocaleString('en-US')} حرف`;
+  return `<details class="diag-row ${r.state}"><summary>${head} — ${size}</summary>`
+       + `<div class="diag-long" dir="${dir}">${esc(text)}</div></details>`;
+}
+
+function renderDiag(data) {
+  let rows = diagRows(data?.checks);
+
+  if (!rows.length) {
+    // رد من غير checks: بيتعرض زي ما هو، ومايتحسبش نجاح
+    const rest = Object.entries(data || {}).filter(([k]) => !['ok', 'success', 'checks'].includes(k));
+    rows = rest.map(([k, v]) => ({
+      state: /(error|warning)$/i.test(k) && v ? 'warn' : 'info', label: k, value: v,
+    }));
+    rows.push({ state: rest.length ? 'warn' : 'fail', label: 'checks', value: 'الـ Worker رد من غير checks' });
+  }
+  if (data?.ok === false && !rows.some(r => r.state === 'fail'))
+    rows.push({ state: 'fail', label: 'ok = false', value: data.error || 'الـ Worker قال إن الفحص فشل' });
+
+  const n = { fail: 0, warn: 0, ok: 0, info: 0 };
+  rows.forEach(r => n[r.state]++);
+  const tone = n.fail ? 'fail' : n.warn ? 'warn' : n.ok ? 'ok' : 'info';
+  const summary = Object.keys(DIAG_ORDER)
+    .map(s => `<bdi dir="rtl"><bdi>${DIAG_ICON[s]}</bdi> ${n[s].toLocaleString('en-US')}</bdi>`).join(' · ');
+
+  document.getElementById('diagResult').innerHTML =
+    `<div class="diag-summary ${tone}">${summary}</div>`
+    + [...rows].sort((a, b) => DIAG_ORDER[a.state] - DIAG_ORDER[b.state]).map(diagItemHtml).join('');
 }
 
 async function runDiag() {
   const btn = document.getElementById('diagBtn');
-  const out = document.getElementById('diagResult');
+  const box = document.getElementById('diagResult');
+  if (btn.disabled) return;
+  // لازم قبل apiGet: من غيره apiGet بيعيد فتح الإعدادات ويمسح السر المكتوب ولسه ما اتحفظش
+  if (!isConfigured()) {
+    box.innerHTML = '<div class="diag-row fail">❌ احفظ الـ WORKER SECRET الأول وبعدين افحص</div>';
+    return;
+  }
   btn.disabled = true;
-  out.innerHTML = '<span style="color:var(--text-muted);">جاري الفحص...</span>';
+  btn.textContent = '⏳ جارٍ الفحص…';
+  box.innerHTML = '';
   try {
-    const data = await apiGet('diag');
-    const rows = diagRows(data.checks);
-    out.innerHTML = rows.length
-      ? rows.map(r => `<div style="padding:2px 0;">${r.icon} <b>${esc(r.label)}</b>`
-          + (r.detail ? ` — <span style="color:var(--text-secondary);">${esc(r.detail)}</span>` : '')
-          + `</div>`).join('')
-      : '<span style="color:var(--text-muted);">الـ Worker ما رجّعش أي فحوص</span>';
+    renderDiag(await apiGet('diag'));
   } catch (e) {
-    out.innerHTML = `<span style="color:var(--red);font-weight:700;">❌ ${esc(e.message)}</span>`;
-  } finally { btn.disabled = false; }
+    box.innerHTML = `<div class="diag-row fail">❌ <b>الفحص ما اتنفّذش</b> — ${esc(e.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🩺 افحص الأداة والاتصالات';
+  }
 }
 
 // ── Version UI + حارس نسخة الـ Worker ────────────────────────
@@ -1483,9 +2403,9 @@ function renderVersionUI() {
 }
 
 async function checkWorkerVersion() {
+  if (!isConfigured()) return;
   // 🔴 إلزامي — من غير السطر ده مودال الإعدادات بيفتح **لوحده** على أي جهاز
   //    جديد فوق شاشة الدخول ويغطّي زرار الإعدادات اللي جوّه الكارت.
-  if (!isConfigured()) return;
   try {
     const d = await apiGet('get_config');
     workerVersion = d.version || null;
@@ -1670,10 +2590,9 @@ async function loadRetryQueue() {
 // 🔴 loadEmployeesList() بتنادي renderLoginMode() اللي بتكتب في `let loginMode`
 //    (معرّفة تحت في §AUTH-JS) — النداء من هنا كان بيرمي «Cannot access 'loginMode'
 //    before initialization» لما الإعدادات تكون ناقصة (جهاز جديد)، ويوقّف باقي
-//    السكربت بما فيه initLogFilters().
-// ⚠️ initLogFilters() بتتنادى في **آخر السكربت** مش هنا: هي بتلمس
-//    LOG_TYPE_META و msState وهما `const` في §LOG-JS تحت، و const مش
-//    مرفوعة (TDZ) — النداء من هنا بيرمي ReferenceError ويوقّف كل الـ init.
+//    السكربت.
+// ⚠️ أي حاجة بتلمس `logTable` (EcoTable) لازم تتنادى بعد تعريفها في §LOG-JS تحت —
+//    const مش مرفوعة (TDZ)، والنداء من هنا بيرمي ReferenceError ويوقّف كل الـ init.
 
 
 // ══════════════════════════════════════════════════════════════
@@ -1732,6 +2651,7 @@ async function loadEmployeesList() {
 
   status.className   = 'login-status info';
   status.textContent = 'جارٍ تحميل قائمة الموظفين...';
+  setLoginBusy(true);   // Standards #59 — أي نداء async متلفّ بالقفل (setLoginBusy(false) في finally هي اللي بتفتح القايمة)
 
   try {
     const data      = await apiGet('get_employees');
@@ -1743,15 +2663,17 @@ async function loadEmployeesList() {
       sel.appendChild(o);
     });
 
-    sel.disabled       = false;
+    renderQuickPick();   // chips بعد ما القايمة اتحمّلت (Standards #59) — sel.disabled = false اتشالت: setLoginBusy(false) بتفتحها لو فيها موظفين
     status.className   = employees.length ? 'login-status info' : 'login-status warn';
-    // ⚠️ فاضية عند النجاح — الإرشاد بقى جوّه placeholder القائمة (Standards #34).
-    //    باقي الرسايل (تحميل · فشل · قائمة فاضية) زي ما هي.
-    status.textContent = employees.length ? '' : 'لا يوجد موظفون نشطون.';
+    status.textContent = employees.length
+      ? ''  // 01-09-2026 (Standards #34): كانت هنا رسالة إرشاد الاختيار — بقت في placeholder القائمة نفسها، مفيش داعي لتكرارها
+      : 'لا يوجد موظفون نشطون.';
   } catch (err) {
     status.className   = 'login-status error';
     status.textContent = 'تعذّر تحميل قائمة الموظفين.';
     showLoginAlert(err.message || 'تعذّر تحميل قائمة الموظفين.');
+  } finally {
+    setLoginBusy(false);
   }
 }
 
@@ -1769,25 +2691,26 @@ async function handleEmployeeChange() {
   if (!username) { renderLoginMode('employee'); return; }
 
   renderLoginMode('employee');
+  setLoginBusy(true);   // Standards #59 — القايمة والكيباد والـ chips مقفولين لحد ما check_employee يرجع
   document.getElementById('loginSub').textContent = 'جارٍ التحقق من الحساب...';
 
   try {
     const data = await apiGet('check_employee', { username });
 
-    if (!data.exists) {
-      showLoginAlert('المستخدم غير موجود');
-      sel.value = ''; renderLoginMode('employee'); playBeep('error'); return;
-    }
-    if (!data.isActive) {
-      // isActive check — rejects suspended accounts even with correct PIN
-      showLoginAlert('الحساب موقوف — تواصل مع المسؤول');
-      sel.value = ''; renderLoginMode('employee'); playBeep('error'); return;
-    }
+    if (!data.exists)   throw new Error('المستخدم غير موجود');
+    // isActive check — rejects suspended accounts even with correct PIN
+    if (!data.isActive) throw new Error('الحساب موقوف — تواصل مع المسؤول');
 
     renderLoginMode(data.hasPin ? 'existing' : 'new');
   } catch (err) {
+    // ⚠️ الترتيب إلزامي (Standards #59): renderLoginMode الأول (أول حاجة بتعملها clearLoginAlert)
+    //    وبعدها showLoginAlert. العكس = الرسالة تظهر لحظة وتتمسح والموظف مايشوفهاش.
+    sel.value = '';
+    renderLoginMode('employee');
     showLoginAlert(err.message || 'تعذّر التحقق من الحساب');
-    sel.value = ''; renderLoginMode('employee'); playBeep('error');
+    playBeep('error');
+  } finally {
+    setLoginBusy(false);
   }
 }
 
@@ -1798,41 +2721,40 @@ async function handleEmployeeChange() {
 function renderLoginMode(mode) {
   loginMode = mode;
   const pinZone   = document.getElementById('pinZone');
-  const pinLabel  = document.getElementById('pinLabel');
   const primary   = document.getElementById('loginPrimaryBtn');
   const secondary = document.getElementById('loginSecondaryBtn');
+  // Standards #59: setLoginBusy(true, text) بتحفظ نص الزرار، ولو الوضع اتغيّر جوّه النداء
+  // setLoginBusy(false) كانت بترجّع النص القديم فوق الجديد
+  delete primary.dataset.prevText;
 
   pinZone.classList.toggle('visible', mode !== 'employee');
   primary.classList.toggle('visible', mode !== 'employee');
   secondary.classList.toggle('visible', mode === 'confirm');
   resetPinState(false);
   clearLoginAlert();
+  if (mode === 'employee') renderQuickPick(); else hideQuickPick();
 
   const sub = document.getElementById('loginSub');
   if (mode === 'employee') {
-    sub.textContent      = '';   // الإرشاد في placeholder القائمة (Standards #34)
-    pinLabel.textContent = 'أدخل الـ PIN';
+    sub.textContent      = '';  // 01-09-2026: كان "اختر اسمك للمتابعة" — النص ده بقى placeholder القائمة نفسها (اسمي مش subtitle منفصل)
     primary.textContent  = 'دخول';
     primary.disabled     = true;
     return;
   }
   if (mode === 'existing') {
-    sub.textContent      = 'أدخل الـ PIN';
-    pinLabel.textContent = 'أدخل الـ PIN';
+    sub.textContent      = 'أدخل الرقم السري';
     primary.textContent  = 'دخول';
     primary.disabled     = true;
     return;
   }
   if (mode === 'new') {
-    sub.textContent      = 'أول مرة؟ أنشئ PIN من 4 أرقام';
-    pinLabel.textContent = 'أنشئ PIN جديد';
+    sub.textContent      = 'أول مرة؟ أنشئ رقم سري من 4 أرقام';
     primary.textContent  = 'متابعة';
     primary.disabled     = true;
     return;
   }
   if (mode === 'confirm') {
-    sub.textContent      = 'أعد إدخال الـ PIN للتأكيد';
-    pinLabel.textContent = 'تأكيد الـ PIN';
+    sub.textContent      = 'أعد إدخال الرقم السري للتأكيد';
     primary.textContent  = 'تأكيد وتسجيل الدخول';
     primary.disabled     = true;
   }
@@ -1894,10 +2816,10 @@ async function verifyExistingPin() {
   setLoginBusy(true, '⏳ جاري التحقق...');
   try {
     const data = await apiPost('verify_employee', { username, pin });
-    if (!data.ok) { await presentLoginPinError('PIN خطأ — حاول مرة أخرى'); return; }
+    if (!data.ok) { await presentLoginPinError('الرقم السري غير صحيح — حاول مرة أخرى'); return; }
     await finishLogin(username, data.displayName);
   } catch (err) {
-    await presentLoginPinError(err.message || 'PIN خطأ');
+    await presentLoginPinError(err.message || 'الرقم السري غير صحيح');
   } finally {
     setLoginBusy(false);
   }
@@ -1907,35 +2829,84 @@ async function verifyExistingPin() {
 async function registerNewPinAndLogin() {
   const username    = document.getElementById('loginSelect').value;
   const confirmPin  = pinDigits.join('');
-  if (confirmPin !== pendingNewPin) {
-    await presentLoginPinError('الـ PIN غير متطابق — حاول مرة أخرى');
-    pendingNewPin = ''; renderLoginMode('new'); return;
-  }
   setLoginBusy(true, '⏳ جاري التسجيل...');
   try {
+    // Standards #59: فحص عدم التطابق جوّه القفل — اهتزاز الخطأ (760ms) await، والكيباد لازم يفضل مقفول طوله
+    if (confirmPin !== pendingNewPin) {
+      await presentLoginPinError('الرقم السري غير متطابق — حاول مرة أخرى');
+      pendingNewPin = ''; renderLoginMode('new'); return;
+    }
     const reg = await apiPost('register_pin', { username, pin: pendingNewPin });
-    if (reg && reg.ok === false) { await presentLoginPinError(reg.error || 'تعذّر تسجيل الـ PIN'); return; }
+    if (reg && reg.ok === false) { await presentLoginPinError(reg.error || 'تعذّر تسجيل الرقم السري'); return; }
     const data = await apiPost('verify_employee', { username, pin: pendingNewPin });
     if (!data.ok) { await presentLoginPinError(data.error || 'تعذّر تسجيل الدخول'); return; }
     await finishLogin(username, data.displayName);
   } catch (err) {
-    await presentLoginPinError(err.message || 'تعذّر تسجيل الـ PIN');
+    await presentLoginPinError(err.message || 'تعذّر تسجيل الرقم السري');
   } finally {
     setLoginBusy(false);
   }
+}
+
+// ── Quick-pick chips (06-12-2026 — Standards #58) ──────────────
+// Storage key derived from LS_SECRET (§CONFIG, 21_app-shell.html) — per-tool
+// scoped automatically, never a second manually-set constant.
+const LS_RECENT_USERS = (typeof LS_SECRET === 'string')
+  ? LS_SECRET.replace(/_worker_secret$/, '_recent_users')
+  : 'login_recent_users';
+const MAX_RECENT_USERS = 2;
+
+function getRecentUsers() {
+  try {
+    const list = JSON.parse(localStorage.getItem(LS_RECENT_USERS) || '[]');
+    return list.filter(u => u && typeof u.username === 'string' && u.username).slice(0, MAX_RECENT_USERS);
+  } catch { return []; }
+}
+function saveRecentUser(username, displayName) {
+  let list = getRecentUsers().filter(u => u.username !== username);
+  list.unshift({ username, displayName });
+  list = list.slice(0, MAX_RECENT_USERS);
+  try { localStorage.setItem(LS_RECENT_USERS, JSON.stringify(list)); } catch {}
+}
+function renderQuickPick() {
+  const box = document.getElementById('quickPick');
+  const row = document.getElementById('quickPickRow');
+  const sel = document.getElementById('loginSelect');
+  // Standards #59: chips آخر موظفين دخلوا **وموجودين في القايمة المحمّلة** بس (موظف اتشال/اتوقّف مايظهرش)،
+  // ومخفية طول ما فيه موظف مختار (sel.value). وبتتعمل disabled أثناء الـ busy بدل ما تتخفي — وإلا
+  // اختفت للأبد بعد رفض حساب (renderLoginMode('employee') بتتنادى جوّه النداء وهو لسه busy).
+  const list = sel.value ? [] : getRecentUsers().filter(u => [...sel.options].some(o => o.value === u.username));
+  if (!list.length) { box.style.display = 'none'; row.innerHTML = ''; return; }
+  box.style.display = '';
+  row.innerHTML = list.map(u =>
+    `<button type="button" class="qp-chip"${isLoginBusy ? ' disabled' : ''} onclick="quickPickSelect('${esc(u.username)}')">👤 ${esc(u.displayName)}</button>`
+  ).join('');
+}
+function hideQuickPick() {
+  document.getElementById('quickPick').style.display = 'none';
+}
+function quickPickSelect(username) {
+  if (isLoginBusy) return;
+  const sel = document.getElementById('loginSelect');
+  if (![...sel.options].some(o => o.value === username)) return;
+  sel.value = username;
+  handleEmployeeChange();
 }
 
 // ── Busy state — disables keypad + select during async ops ───
 function setLoginBusy(active, text = '') {
   isLoginBusy = active;
   const primary = document.getElementById('loginPrimaryBtn');
+  const sel     = document.getElementById('loginSelect');
   document.querySelectorAll('#pinKeypad .pin-key').forEach(b => b.disabled = active);
-  document.getElementById('loginSelect').disabled = active || !isConfigured();
-  if (active) {
+  document.querySelectorAll('#quickPickRow .qp-chip').forEach(b => b.disabled = active);
+  // القايمة بتتفتح بس لو فيها موظفين (options > placeholder) — فشل التحميل يسيبها مقفولة
+  sel.disabled = active || !isConfigured() || sel.options.length <= 1;
+  if (active && text) {
     primary.dataset.prevText = primary.textContent;
-    primary.textContent      = text || primary.textContent;
+    primary.textContent      = text;
     primary.disabled         = true;
-  } else {
+  } else if (!active) {
     primary.textContent = primary.dataset.prevText || primary.textContent;
     delete primary.dataset.prevText;
     updatePrimaryLoginState();
@@ -1979,9 +2950,11 @@ document.addEventListener('keydown', e => {
 // ⚠️ Customize: add tool-specific actions after the base behavior below
 async function finishLogin(username, displayName) {
   currentEmployee = { username, displayName };
+  saveRecentUser(username, displayName);   // Standards #58 — quick-pick chips
   document.getElementById('loginOverlay').classList.add('hidden');
   hideLoginNotice();
   idleStart();                       // §IDLE-JS — يبدأ عدّاد عدم النشاط (60 د)
+  document.getElementById('activeUserBtn').textContent = `👤 ${displayName}`;
   showToast(`أهلاً ${displayName} 👋`, 'success');
   playBeep('success');
 
@@ -2017,8 +2990,11 @@ function performLogout(reason) {
   renderPinSlots();
   renderLoginMode('employee');
   clearLoginAlert();
+  document.getElementById('activeUserBtn').textContent = '👤 —';
 
   // ── CUSTOMIZE: tool-specific reset ──────────────────────────
+  // السجل والفلاتر بيتصفّروا — الموظف اللي بعده مايشوفش نتايج اللي قبله
+  logLoaded = false; logTable.reset(); updateLogDeleteBtns();
   if (bulkRunning) { bulkStopRequested = true; }
   switchMainTab('sync');
   // ──────────────────────────────────────────────────────────
@@ -2137,9 +3113,7 @@ async function loadAllEmployees() {
   try {
     const data = await apiGet('get_employees');
     if (!data.ok) return;
-    msState.emp.items = (data.employees || [])
-      .map(e => ({ value: e.username, label: e.display_name || e.username }));
-    msRenderList('emp');
+    setLogEmployees(data.employees || []);
   } catch (e) { /* صامت — السجل لسه شغال بدون فلتر الموظف */ }
 }
 
@@ -2334,7 +3308,7 @@ function finishBulkSync(msg, isError, opts = {}) {
     showToast('المزامنة الشاملة خلصت ✓', 'success');
   }
   // السجل بقى فيه صفوف جديدة — لو التاب محمّل، رجّعه لأول صفحة
-  if (logLoaded) reloadLogFromFirstPage();
+  if (logLoaded) fetchLog({ firstPage: true });
 }
 
 function resetBulkSync() {
@@ -2356,18 +3330,7 @@ function resetBulkSync() {
 // ══════════════════════════════════════════════════════════════
 
 // ── State ─────────────────────────────────────────────────────
-const LOG_PAGE_SIZE = 100;
-let logLoaded        = false;
-let logRows          = [];    // صفوف **الصفحة الحالية** بس
-let logTotalAll      = 0;     // إجمالي السجل بلا أي فلتر (من السيرفر)
-let logTotalFiltered = 0;     // المطابق للفلاتر الحالية (من السيرفر)
-let logCurrentPage   = 1;
-let logDebounce      = null;
-let logTableOpen     = true;
-let activePreset     = '';
-let dateFrom         = null;
-let dateTo           = null;
-let dateFilterActive = false;
+let logLoaded = false;   // التاب بيتحمّل أول مرة لما يتفتح (lazy)
 
 // ─── §LOG-JS::types — نوع العملية: الليبل والبادج ───
 // ⚠️ القيم دي مسجّلة في ecommoda-constants §7 لـ tool='stylebox_price_sync'.
@@ -2417,448 +3380,72 @@ function switchMainTab(tab) {
   document.getElementById('mainTabLog').classList.toggle('active', !isMain);
   document.getElementById('syncTabContent').style.display = isMain ? 'block' : 'none';
   document.getElementById('logTabContent').style.display  = isMain ? 'none'  : 'block';
-  if (!isMain && !logLoaded) loadLog(); // lazy load
-}
-
-// ── الطي: الفلاتر والجدول، الاتنين مفتوحين افتراضيًا ─────────
-function toggleLogTable() {
-  logTableOpen = !logTableOpen;
-  document.getElementById('logTableWrap').classList.toggle('collapsed', !logTableOpen);
-  document.getElementById('tblToggleIcon').classList.toggle('open', logTableOpen);
-}
-
-// قوايم الفلاتر الأولية — أنواع العمليات من LOG_TYPE_META (قايمة ثابتة
-// قصيرة، فمفيش صندوق بحث جوّاها)، والموظفين بيتحمّلوا من get_employees بعد
-// الدخول (loadAllEmployees).
-function initLogFilters() {
-  msState.type.items = Object.keys(LOG_TYPE_META)
-    .map(k => ({ value: k, label: LOG_TYPE_META[k].label }));
-  msRenderList('type');
-  msRenderList('emp');
-  renderChips();
-  updateFilterIconState();
-  updateSortHeaderUI();
-  initColResize();
+  if (!isMain && !logLoaded) fetchLog(); // lazy load
 }
 
 // ══════════════════════════════════════════════════════════════
-// §LOG-JS::multiSelect — فلاتر في رأس العمود (data-table-standard §2)
-// ⚠️ ممنوع <select> قيمة واحدة في أي شاشة فيها جدول (Standards #21).
-// الحالة: msState.{type,emp}.selected · #logSearch / #logSearchNotes (hidden) · dateFrom/dateTo (+ #logFilterDateFrom/To hidden).
-// القائمة العائمة (.pop) بتتبني على body بـ position:fixed — ممنوع جوّه الجدول (سكرول داخلي بيقصّها).
+// الجدول نفسه على محرّك EcoTable (وضع server — table-engine.md): الفلاتر والعدّ
+// والترتيب والصفحات كلها في الـ Worker. `param` = باراميتر get_logs، و`sort` =
+// مفتاح LOG_SORT_COLUMNS في index.js **حرفيًا**. عمود من غيرهم = من غير قمع/ترتيب.
 // ══════════════════════════════════════════════════════════════
-const msState = {
-  type: { items: [], selected: new Set(), search: '' },
-  emp:  { items: [], selected: new Set(), search: '' },
-};
-const filterLabels = { type: 'نوع العملية', emp: 'الموظف', search: 'SKU', notes: 'ملاحظات', date: 'الفترة' };
-const SEARCH_IDS = { search: 'logSearch', notes: 'logSearchNotes' };
-const SEARCH_MIN = 10;   // بحث داخل قايمة القيم من ١٠ عناصر
-
-// قيمة جوّه string literal في onclick="..." — بتهرّب \ و ' و "
-function jsAttr(v) {
-  return String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+function priceCell(e) {
+  const before = e.value_before || null, after = e.value_after || null;
+  if (!before && !after) return '—';
+  return `<span class="td-mono">${esc(before || '—')}</span> ← <span class="td-mono">${esc(after || '—')}</span>`;
 }
 
-let popEl = null, popKey = null, popAnchor = null;
-function closePop() { if (popEl) popEl.remove(); popEl = null; popKey = null; popAnchor = null; }
-function openPop(key, btn) {
-  if (popKey === key) { closePop(); return; }   // نفس الأيقونة تاني = قفل
-  closePop();
-  popKey = key; popAnchor = btn;
-  popEl = document.createElement('div');
-  popEl.className = 'pop';
-  document.body.appendChild(popEl);
-  renderPop(true); placePop();
-}
-function placePop() {
-  if (!popEl || !popAnchor) return;
-  const r = popAnchor.getBoundingClientRect(), w = popEl.offsetWidth;
-  const left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
-  popEl.style.top = (r.bottom + 6) + 'px';
-  popEl.style.left = left + 'px';
-}
-function popClearBtn(fn) { return `<button class="clear-btn" onclick="${fn}">✕ مسح الاختيار</button>`; }
-function renderPop(full) {
-  if (!popEl) return;
-  const key = popKey;
-  if (msState[key]) {
-    const st = msState[key], q = st.search.trim().toLowerCase();
-    const visible = q ? st.items.filter(it => it.label.toLowerCase().includes(q)) : st.items;
-    const list = visible.length ? visible.map(it => {
-      const v = jsAttr(it.value), on = st.selected.has(it.value);
-      return `<div class="pop-item ${on ? 'checked' : ''}" onclick="msToggleItem('${key}','${v}')">
-        <input type="checkbox" ${on ? 'checked' : ''} onclick="event.stopPropagation(); msToggleItem('${key}','${v}')">
-        <span>${esc(it.label)}</span></div>`;
-    }).join('') : '<div class="pop-empty">لا توجد عناصر</div>';
-    if (full) {
-      popEl.innerHTML = `<div class="pop-top">${popClearBtn(`msClear('${key}')`)}<span class="pop-count" id="popCount"></span></div>`
-        + (st.items.length >= SEARCH_MIN ? `<input class="pop-input" data-q placeholder="بحث..." oninput="msSearch('${key}', this.value)">` : '')
-        + '<div class="pop-list" id="popList"></div>';
-    }
-    document.getElementById('popList').innerHTML = list;
-    document.getElementById('popCount').textContent = `${st.selected.size} مختار`;
-  } else if (SEARCH_IDS[key]) {
-    if (full) {
-      popEl.innerHTML = `<div class="pop-top">${popClearBtn(`clearLogSearch('${key}')`)}</div>
-        <input class="pop-input" id="popSearch" data-q placeholder="${key === 'search' ? 'SKU...' : 'ملاحظات...'}" oninput="popSearchInput('${key}', this)">`;
-      const el = document.getElementById('popSearch');
-      el.value = document.getElementById(SEARCH_IDS[key]).value; setTimeout(() => el.focus(), 0);
-    }
-  } else if (key === 'date') {
-    const f = dateFrom || '', t = dateTo || '';
-    popEl.innerHTML = `<div class="pop-top">${popClearBtn('resetDateFilter(true)')}</div>
-      <div class="pop-list">${Object.keys(PRESET_LABELS).map(k =>
-        `<div class="pop-item ${activePreset === k ? 'checked' : ''}" onclick="applyPreset('${k}')"><span>${PRESET_LABELS[k]}</span></div>`).join('')}</div>
-      <div class="pop-dates">
-        <label>من<input type="date" class="pop-input" data-d value="${esc(f)}" onchange="popDateInput('from', this.value)"></label>
-        <label>إلى<input type="date" class="pop-input" data-d value="${esc(t)}" onchange="popDateInput('to', this.value)"></label>
-      </div>`;
-  }
-  placePop();
-}
-function msSearch(key, v) { msState[key].search = v; renderPop(false); }
-function popSearchInput(key, el) {
-  const hidden = document.getElementById(SEARCH_IDS[key]);
-  hidden.value = el.value; onLogSearchInput(hidden); renderChips();
-}
-function clearLogSearch(key) {
-  const hidden = document.getElementById(SEARCH_IDS[key]);
-  hidden.value = ''; onLogSearchInput(hidden); renderChips();
-  const el = document.getElementById('popSearch'); if (el && popKey === key) el.value = '';
-}
-function popDateInput(which, v) {
-  document.getElementById(which === 'from' ? 'logFilterDateFrom' : 'logFilterDateTo').value = v;
-  onLogDateChange();
-}
-
-document.addEventListener('click', (e) => {
-  if (!document.contains(e.target)) return;   // ← لا تشيله: renderPop بيعيد بناء الـ DOM فالعنصر المضغوط بيتشال قبل ما الحدث يوصل
-  if (!popEl) return;
-  if (popEl.contains(e.target) || e.target.closest('.th-flt')) return;
-  closePop();
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closePop(); return; }
-  if (e.key === 'Enter' && popEl && popEl.contains(e.target) && e.target.matches('input[data-q],input[data-d]')) {
-    e.preventDefault(); e.target.blur(); closePop();   // الفلتر بيفضل مطبّق
-  }
-});
-window.addEventListener('resize', placePop);
-window.addEventListener('scroll', (e) => { if (!popEl || popEl.contains(e.target)) return; placePop(); }, true);
-
-function msRenderList(key) { renderPop(false); }   // اسم قديم — بيتنادى من initLogFilters/loadAllEmployees
-function msToggleItem(key, value) {
-  const st = msState[key];
-  st.selected.has(value) ? st.selected.delete(value) : st.selected.add(value);
-  renderPop(false); renderChips(); onLogFilterChanged();
-}
-function msClear(key) {
-  msState[key].selected.clear();
-  renderPop(false); renderChips(); onLogFilterChanged();
-}
-function onLogFilterChanged() { updateFilterIconState(); reloadLogFromFirstPage(); }
-
-// ─── §LOG-JS::chips — سطر لكل فلتر، واسم الفلتر مرة واحدة في أوله ───
-function renderChips() {
-  ['type', 'emp'].forEach(key => {
-    const chips = [...msState[key].selected].map(val => {
-      const item = msState[key].items.find(it => it.value === val);
-      return `<span class="ms-chip">${esc(item ? item.label : val)}<button onclick="msToggleItem('${key}','${jsAttr(val)}')">✕</button></span>`;
-    }).join('');
-    document.getElementById(`chipsRow-${key}`).innerHTML = chips ? `<span class="chips-label">${esc(filterLabels[key])}:</span>${chips}` : '';
-  });
-  Object.keys(SEARCH_IDS).forEach(key => {
-    const v = document.getElementById(SEARCH_IDS[key]).value.trim();
-    document.getElementById(`chipsRow-${key}`).innerHTML = v
-      ? `<span class="chips-label">${esc(filterLabels[key])}:</span><span class="ms-chip">${esc(v)}<button onclick="clearLogSearch('${key}')">✕</button></span>` : '';
-  });
-  document.getElementById('chipsRow-date').innerHTML = (dateFilterActive && (dateFrom || dateTo))
-    ? `<span class="chips-label">${esc(filterLabels.date)}:</span><span class="ms-chip">${esc(dateFrom || '…')} → ${esc(dateTo || '…')}<button onclick="resetDateFilter(true)">✕</button></span>` : '';
-  updateThState();
-}
-function updateThState() {
-  const on = {
-    type: msState.type.selected.size, emp: msState.emp.selected.size,
-    search: document.getElementById('logSearch').value.trim() ? 1 : 0,
-    notes: document.getElementById('logSearchNotes').value.trim() ? 1 : 0,
-    date: dateFilterActive ? 1 : 0,
-  };
-  document.querySelectorAll('th[data-fk]').forEach(th => {
-    const n = on[th.dataset.fk] || 0;
-    th.classList.toggle('flt-on', n > 0);
-    const c = th.querySelector('.th-cnt'); if (c) c.textContent = n > 1 ? n : (n ? '●' : '');
-  });
-}
-
-// ─── §LOG-JS::filterState ───
-// ⚠️ !!value مش !== null — الخصائص اللي مش موجودة قيمتها undefined، و undefined !== null بترجّع true.
-function anyLogFilterActive() {
-  return Object.keys(msState).some(k => msState[k].selected.size > 0)
-    || !!document.getElementById('logSearch').value.trim()
-    || !!document.getElementById('logSearchNotes').value.trim()
-    || dateFilterActive;
-}
-function updateFilterIconState() {
-  document.getElementById('clearAllBtn').classList.toggle('inactive', !anyLogFilterActive());
-  updateThState();
-}
-
-// ══════════════════════════════════════════════════════════════
-// §LOG-JS::dateFilter — فترة سريعة + من/إلى (بلا افتراضي)
-// ══════════════════════════════════════════════════════════════
-const PRESET_LABELS = {
-  today:'اليوم',yesterday:'أمس',
-  last3:'آخر 3 أيام',last7:'آخر 7 أيام',last30:'آخر 30 يوم',last90:'آخر 90 يوم',
-  thisMonth:'الشهر الحالي',lastMonth:'الشهر السابق',thisQuarter:'الربع الحالي',
-  thisYear:'العام الحالي',lastYear:'العام السابق'
-};
-// الـ presets بتتبنى على Date في منتصف ليل UTC بيمثّل **يوم القاهرة** التقويمي،
-// فالقراءة لازم تبقى getUTC* — الـ local getters بتزحف اليوم على أي جهاز بإزاحة سالبة.
-function toLocalISO(d) {
-  const pad = n => String(n).padStart(2,'0');
-  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`;
-}
-function cairoToday() {
-  const [y, m, d] = cairoDateStr().split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d));
-}
-function applyPreset(preset) {
-  const today = cairoToday();
-  let from, to;
-  switch (preset) {
-    case 'today':       from=to=today; break;
-    case 'yesterday': { const y=new Date(today); y.setUTCDate(y.getUTCDate()-1); from=to=y; break; }
-    case 'last3':     { from=new Date(today); from.setUTCDate(from.getUTCDate()-2);  to=today; break; }
-    case 'last7':     { from=new Date(today); from.setUTCDate(from.getUTCDate()-6);  to=today; break; }
-    case 'last30':    { from=new Date(today); from.setUTCDate(from.getUTCDate()-29); to=today; break; }
-    case 'last90':    { from=new Date(today); from.setUTCDate(from.getUTCDate()-89); to=today; break; }
-    case 'thisMonth':  from=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),1)); to=today; break;
-    case 'lastMonth':  from=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth()-1,1)); to=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),0)); break;
-    case 'thisQuarter':{ const q=Math.floor(today.getUTCMonth()/3); from=new Date(Date.UTC(today.getUTCFullYear(),q*3,1)); to=today; break; }
-    case 'thisYear':   from=new Date(Date.UTC(today.getUTCFullYear(),0,1)); to=today; break;
-    case 'lastYear':  { const y=today.getUTCFullYear()-1; from=new Date(Date.UTC(y,0,1)); to=new Date(Date.UTC(y,11,31)); break; }
-    default: return;
-  }
-  dateFrom = toLocalISO(from); dateTo = toLocalISO(to);
-  document.getElementById('logFilterDateFrom').value = dateFrom;
-  document.getElementById('logFilterDateTo').value = dateTo;
-  dateFilterActive = true; activePreset = preset;
-  renderPop(true); renderChips(); onLogFilterChanged();
-}
-// الحالة المحايدة = **بلا فلتر تاريخ خالص** (مش "اليوم")
-function resetDateFilter(reload) {
-  activePreset = ''; dateFrom = null; dateTo = null; dateFilterActive = false;
-  document.getElementById('logFilterDateFrom').value = '';
-  document.getElementById('logFilterDateTo').value = '';
-  if (popKey === 'date') renderPop(true);
-  renderChips();
-  if (reload) onLogFilterChanged();
-}
-// إدخال تاريخ يدوي بيلغي الفترة السريعة
-function onLogDateChange() {
-  dateFrom = document.getElementById('logFilterDateFrom').value || null;
-  dateTo   = document.getElementById('logFilterDateTo').value   || null;
-  dateFilterActive = !!(dateFrom || dateTo);
-  activePreset = '';
-  renderChips(); onLogFilterChanged();
-}
-
-// ─── §LOG-JS::resize — سحب عرض العمود لايف (data-table-standard §9ب) ───
-function initColResize() {
-  const rtl = window.getComputedStyle(document.documentElement).direction === 'rtl';
-  document.querySelectorAll('.data-table thead th .col-rs').forEach(h => {
-    h.addEventListener('mousedown', (e) => {
-      e.preventDefault(); e.stopPropagation();
-      const th = h.closest('th'), x0 = e.clientX, w0 = th.getBoundingClientRect().width;
-      document.body.classList.add('col-resizing');
-      const move = (ev) => {
-        const dx = rtl ? x0 - ev.clientX : ev.clientX - x0;
-        th.style.width = th.style.minWidth = Math.max(60, Math.round(w0 + dx)) + 'px';
-        placePop();
-      };
-      const up = () => { document.body.classList.remove('col-resizing'); document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
-      document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
-    });
-    h.addEventListener('click', e => e.stopPropagation());
-  });
-}
-
-// ══════════════════════════════════════════════════════════════
-// §LOG-JS::sort — الترتيب **server-side** (الفلترة والصفحات server-side)
-// 🔴 ترتيب client-side على صفحة واحدة = جدول بيوعد بترتيب عام وبينفّذ غيره.
-//    وأي تغيير في الترتيب بيرجّع لصفحة ١.
-// ══════════════════════════════════════════════════════════════
-let logSortBy  = '';
-let logSortDir = '';
-
-function toggleLogSort(key) {
-  if (logSortBy !== key)            { logSortBy = key; logSortDir = 'asc'; }
-  else if (logSortDir === 'asc')    { logSortDir = 'desc'; }
-  else                              { logSortBy = ''; logSortDir = ''; }   // ضغطة تالتة = بلا ترتيب
-  updateSortHeaderUI();
-  reloadLogFromFirstPage();
-}
-function updateSortHeaderUI() {
-  document.querySelectorAll('.sort-icon').forEach(el => {
-    const isActive = logSortBy === el.dataset.sortKey;
-    el.textContent = isActive ? (logSortDir === 'asc' ? '▲' : '▼') : '';
-    el.classList.toggle('active', isActive);
-  });
-  document.querySelectorAll('.sortable-th').forEach(th => {
-    th.classList.toggle('sorted', th.dataset.sortKey === logSortBy);
-  });
-}
-
-// ══════════════════════════════════════════════════════════════
-// §LOG-JS::filters — مصدر **واحد** لباراميترات الفلاتر
-// ⚠️ التعريف المكرر هو اللي بيخلي التصدير ينزّل حاجة غير المعروضة.
-// ══════════════════════════════════════════════════════════════
-function logParams() {
-  const p = {};
-  const types = [...msState.type.selected];
-  const emps  = [...msState.emp.selected];
-  const s  = document.getElementById('logSearch').value.trim();
-  const sn = document.getElementById('logSearchNotes').value.trim();
-  if (types.length) p.types     = types.join(',');   // CSV
-  if (emps.length)  p.employees = emps.join(',');
-  if (s)  p.search      = s;
-  if (sn) p.searchNotes = sn;
-  if (dateFilterActive && dateFrom) p.dateFrom = dateFrom;
-  if (dateFilterActive && dateTo)   p.dateTo   = dateTo;
-  return p;
-}
-
-function reloadLogFromFirstPage() { logCurrentPage = 1; clearExportWarn(); loadLog(); }
-function onLogSearchInput(el) {
-  el.classList.toggle('has-value', !!el.value.trim());
-  updateFilterIconState();
-  clearTimeout(logDebounce);
-  logDebounce = setTimeout(reloadLogFromFirstPage, 400);
-}
-
-function clearLogFilters() {
-  Object.keys(msState).forEach(k => { msState[k].selected.clear(); msRenderList(k); });
-  renderChips();
-  const s = document.getElementById('logSearch'), sn = document.getElementById('logSearchNotes');
-  s.value=''; sn.value=''; s.classList.remove('has-value'); sn.classList.remove('has-value');
-  resetDateFilter(false);
-  // الترتيب **مستقل عن الفلاتر** وبيفضل شغّال بعد المسح (data-table-standard § 8)
-  reloadLogFromFirstPage();
-}
-
-// ══════════════════════════════════════════════════════════════
-// §LOG-JS::fetch — تحميل الصفحة + العدّادين، كلهم من السيرفر
-// ══════════════════════════════════════════════════════════════
-async function loadLog() {
-  updateFilterIconState();
-  const body = document.getElementById('logTableBody');
-  body.innerHTML = '<tr><td colspan="9"><div class="log-empty"><div class="loading-spinner"></div><p style="margin-top:8px;font-size:12px;">جاري التحميل...</p></div></td></tr>';
-  document.getElementById('logFilteredCount').textContent = '—';
-
-  const base   = logParams();
-  const offset = (logCurrentPage - 1) * LOG_PAGE_SIZE;
-  // لحظة التحميل — المسح بالفلتر مايلمسش صفوف اتكتبت بعدها (ويبهوكات جديدة)
-  const loadStartedAt = new Date().toISOString();
-  logSelected.clear();
-  // ⚠️ الإجمالي بلا فلاتر مايتكاششش: الأداة بتكتب صفوف جديدة كل ويبهوك. ولو
-  //    مفيش فلاتر أصلاً فالعدّين نفس الاستعلام — فبنوفّر النداء التالت.
-  const hasFilters = Object.keys(base).length > 0;
-
-  try {
+const logTable = EcoTable({
+  mount: '#logTableMount', id: 'log', mode: 'server', pageSize: 100, rowKey: e => e.id,
+  actionsHtml: '<button type="button" class="act-btn" onclick="fetchLog({ firstPage: true })">↺ تحديث</button>'
+    + '<button type="button" class="act-btn" id="logExportBtn" onclick="exportLogXLSX()">⬇ تصدير XLSX</button>'
+    + '<button type="button" class="act-btn danger" id="logDeleteBtn" disabled onclick="deleteSelectedLogs()">🚨 مسح السجلات</button>',
+  columns: [
+    { key: 'date', label: 'التاريخ', type: 'date', param: ['dateFrom', 'dateTo'], sort: 'date', value: e => e.timestamp, cls: 'td-mono',
+      html: e => e.timestamp ? esc(formatDate(e.timestamp)) : '—' },
+    { key: 'time', label: 'الوقت', sort: 'time', cls: 'td-mono', html: e => e.timestamp ? esc(formatTimeOnly(e.timestamp)) : '—' },
+    { key: 'employee', label: 'الموظف', type: 'list', param: 'employees', sort: 'employee',
+      html: e => e.employee ? esc(e.employee.replace(/_/g, ' ')) : '—' },
+    { key: 'type', label: 'نوع العملية', type: 'list', param: 'types', sort: 'type',
+      labels: Object.fromEntries(Object.entries(LOG_TYPE_META).map(([k, m]) => [k, m.label])),
+      items: Object.keys(LOG_TYPE_META).map(k => ({ value: k, label: LOG_TYPE_META[k].label })),
+      html: e => { const m = LOG_TYPE_META[e.type] || { cls: '', label: e.type || '—' }; return `<span class="log-type-badge ${esc(m.cls)}">${esc(m.label)}</span>`; } },
+    // search في الـ Worker = sku LIKE بس
+    { key: 'sku', label: 'SKU', type: 'text', param: 'search', sort: 'sku',
+      html: e => e.sku ? `<span class="log-sku-badge">${esc(e.sku)}</span>` : '—' },
+    { key: 'result', label: 'النتيجة', sort: 'result',
+      html: e => { const r = safeExtra(e).result; return `<span class="res-badge ${esc(r ? `res-${r}` : 'res-unknown')}">${esc(resultLabel(r))}</span>`; } },
+    { key: 'prices', label: 'السعر قبل ← بعد', html: priceCell },
+    // searchNotes في الـ Worker = notes LIKE
+    { key: 'notes', label: 'ملاحظات', type: 'text', param: 'searchNotes', cls: 'et-start td-notes', html: e => esc(e.notes || '') },
+  ],
+  // التحديد للصفحة المعروضة بس، وبيتصفّر مع أي تحميل — المسح بيبعت ids الصفوف اللي قدام عين الموظف
+  select: { onChange: () => updateLogDeleteBtns() },
+  emptyText: 'لا توجد نتائج تطابق الفلاتر المحددة',
+  onFilterChange: () => logTable.banner(''),      // تحذير تصدير قديم مايفضلش على فلتر جديد
+  async fetch({ params, sort, limit, offset }) {
+    logTable.clearSelection();
+    // ⚠️ الإجمالي بلا فلاتر مايتكاششش (الأداة بتكتب صفوف كل ويبهوك)، ولو مفيش فلاتر فالعدّين واحد
+    const hasFilters = Object.keys(params).length > 0;
     const [pageData, countData, allData] = await Promise.all([
-      apiGet('get_logs', {
-        ...base,
-        limit:  String(LOG_PAGE_SIZE),
-        offset: String(offset),
-        ...(logSortBy ? { sortBy: logSortBy, sortDir: logSortDir } : {}),
-      }),
-      apiGet('get_logs_count', base),
+      apiGet('get_logs', { ...params, limit: String(limit), offset: String(offset), ...sort }),
+      apiGet('get_logs_count', params),
       hasFilters ? apiGet('get_logs_count', {}) : Promise.resolve(null),
     ]);
+    const total = countData.total || 0;
+    logTable.setUpdated(`إجمالي السجل: ${(hasFilters ? (allData?.total || 0) : total).toLocaleString('en-US')}`);
+    return { rows: pageData.entries || [], total };
+  },
+});
 
-    logTotalFiltered = countData.total || 0;
-    logTotalAll      = hasFilters ? (allData?.total || 0) : logTotalFiltered;
-    logRows          = pageData.entries || [];
-    logLoaded        = true;
-    logLoadedAt      = loadStartedAt;
-    logLoadedParams  = base;
-
-    document.getElementById('logTotalCount').textContent    = logTotalAll.toLocaleString('en-US');
-    document.getElementById('logFilteredCount').textContent = logTotalFiltered.toLocaleString('en-US');
-    renderLogTable(logRows);
-    renderPagination();
-    updateLogExportBtn();
-    updateLogDeleteBtns();
-  } catch (e) {
-    body.innerHTML = `<tr><td colspan="9"><div class="log-empty">⚠️ ${esc(e.message)}</div></td></tr>`;
-    document.getElementById('logTotalCount').textContent = '—';
-    document.getElementById('paginationRow').style.display = 'none';
-  }
+// أول نداء بيحمّل السجل (lazy من التاب) — وبعد الشاملة/المسح بيرجع لأول صفحة
+function fetchLog({ firstPage = false } = {}) {
+  logLoaded = true;
+  return logTable.reload({ firstPage });
 }
 
-function renderPagination() {
-  const row = document.getElementById('paginationRow');
-  const totalPages = Math.max(1, Math.ceil(logTotalFiltered / LOG_PAGE_SIZE));
-  if (logCurrentPage > totalPages) logCurrentPage = totalPages;
-  row.style.display = logTotalFiltered > LOG_PAGE_SIZE ? 'flex' : 'none';
-  const from = logTotalFiltered ? (logCurrentPage - 1) * LOG_PAGE_SIZE + 1 : 0;
-  const to   = Math.min(logCurrentPage * LOG_PAGE_SIZE, logTotalFiltered);
-  document.getElementById('pageInfo').textContent =
-    `${from.toLocaleString('en-US')}–${to.toLocaleString('en-US')} من ${logTotalFiltered.toLocaleString('en-US')}`
-    + ` · صفحة ${logCurrentPage} من ${totalPages}`;
-  document.getElementById('btnPrevPage').disabled = logCurrentPage <= 1;
-  document.getElementById('btnNextPage').disabled = logCurrentPage >= totalPages;
-}
-
-function goPage(dir) {
-  const totalPages = Math.max(1, Math.ceil(logTotalFiltered / LOG_PAGE_SIZE));
-  const next = logCurrentPage + dir;
-  if (next < 1 || next > totalPages) return;
-  logCurrentPage = next;
-  clearExportWarn();
-  loadLog();
-}
-
-// ══════════════════════════════════════════════════════════════
-// §LOG-JS::render — جدول، مش بطاقات (Standards #26)
-// ══════════════════════════════════════════════════════════════
-function renderLogTable(entries) {
-  const body = document.getElementById('logTableBody');
-  if (!entries.length) {
-    body.innerHTML = '<tr><td colspan="9"><div class="log-empty">لا توجد نتائج تطابق الفلاتر المحددة</div></td></tr>';
-    syncLogSelAll();
-    return;
-  }
-  // 🔴 كل قيمة جاية من الـ API بتعدّي على esc() — حقل notes جواه نص خطأ
-  //    WooCommerce حرفيًا، وأي علامة أصغر-من جواه بتبلع باقي الصف في صمت.
-  body.innerHTML = entries.map(e => {
-    const ts    = e.timestamp || null;
-    const meta  = LOG_TYPE_META[e.type] || { cls:'', label: e.type || '—' };
-    const extra = safeExtra(e);
-    const res   = extra.result;
-    const resCls = res ? `res-${res}` : 'res-unknown';
-    const before = e.value_before || null, after = e.value_after || null;
-    let prices = '—';
-    if (before || after) {
-      const b = `<span class="td-mono">${esc(before || '—')}</span>`;
-      const a = `<span class="td-mono">${esc(after  || '—')}</span>`;
-      prices = b + ' ← ' + a;
-    }
-    const skuCell = e.sku ? `<span class="log-sku-badge">${esc(e.sku)}</span>` : '—';
-    const sel = logSelected.has(e.id);
-    return `<tr class="${sel ? 'row-selected' : ''}">
-      <td class="sel-col"><input type="checkbox" ${sel ? 'checked' : ''} onchange="toggleLogRow(${Number(e.id)}, this.checked)"></td>
-      <td class="td-mono">${ts ? esc(formatDate(ts)) : '—'}</td>
-      <td class="td-mono">${ts ? esc(formatTimeOnly(ts)) : '—'}</td>
-      <td>${e.employee ? esc(e.employee.replace(/_/g,' ')) : '—'}</td>
-      <td><span class="log-type-badge ${esc(meta.cls)}">${esc(meta.label)}</span></td>
-      <td>${skuCell}</td>
-      <td><span class="res-badge ${esc(resCls)}">${esc(resultLabel(res))}</span></td>
-      <td>${prices}</td>
-      <td class="td-notes">${esc(e.notes || '')}</td>
-    </tr>`;
-  }).join('');
+// قايمة فلتر الموظف بتتملا بعد الدخول (loadAllEmployees) — المحرّك بيحتفظ بيها
+function setLogEmployees(employees) {
+  logTable.setItems('employee', employees.map(e => ({ value: e.username, label: e.display_name || e.username })));
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -2868,38 +3455,15 @@ function renderLogTable(entries) {
 // ⚠️ selection بيتمسح مع أي تحميل جديد (صفحة/فلتر/ترتيب) — الصفوف المحددة لازم
 //    تكون دايمًا قدام عين الموظف وقت المسح.
 // ══════════════════════════════════════════════════════════════
-const logSelected = new Set();   // ids الصفوف المحددة في الصفحة الحالية
-let logLoadedAt = null, logLoadedParams = {};
-
 function logDeleteBusy() { return isUpdating || (typeof bulkRunning !== 'undefined' && bulkRunning); }
-
-function syncLogSelAll() {
-  const all = document.getElementById('logSelAll');
-  if (!all) return;
-  const n = logRows.length, k = logRows.filter(r => logSelected.has(r.id)).length;
-  all.checked = n > 0 && k === n;
-  all.indeterminate = k > 0 && k < n;
-}
+function logSelectedIds() { return logTable.selected().map(e => e.id); }
 
 function updateLogDeleteBtns() {
   const btn = document.getElementById('logDeleteBtn');
   if (!btn) return;
-  btn.textContent = logSelected.size
-    ? `🚨 مسح السجلات (${logSelected.size.toLocaleString('en-US')})`
-    : '🚨 مسح السجلات';
-  btn.disabled = logDeleteBusy() || logSelected.size === 0;   // مقفول لحد ما يتحدد صف
-}
-
-function toggleLogRow(id, on) {
-  if (on) logSelected.add(id); else logSelected.delete(id);
-  const cb = document.querySelector(`#logTableBody input[onchange*="toggleLogRow(${id},"]`);
-  if (cb) cb.closest('tr').classList.toggle('row-selected', on);
-  syncLogSelAll(); updateLogDeleteBtns();
-}
-
-function toggleLogSelectAll(on) {
-  logRows.forEach(r => { if (on) logSelected.add(r.id); else logSelected.delete(r.id); });
-  renderLogTable(logRows); syncLogSelAll(); updateLogDeleteBtns();
+  const n = logSelectedIds().length;
+  btn.textContent = n ? `🚨 مسح السجلات (${n.toLocaleString('en-US')})` : '🚨 مسح السجلات';
+  btn.disabled = logDeleteBusy() || n === 0;   // مقفول لحد ما يتحدد صف
 }
 
 async function runLogDelete(payload, doneLabel) {
@@ -2914,14 +3478,14 @@ async function runLogDelete(payload, doneLabel) {
     showToast('تعذّر المسح: ' + err.message, 'error', 8000);
   } finally {
     setUpdateLock(false);
-    logSelected.clear();
-    reloadLogFromFirstPage();
+    logTable.clearSelection();
+    fetchLog({ firstPage: true });
   }
 }
 
 async function deleteSelectedLogs() {
-  if (logDeleteBusy() || !currentEmployee || !logSelected.size) return;
-  const ids = [...logSelected];
+  const ids = logSelectedIds();
+  if (logDeleteBusy() || !currentEmployee || !ids.length) return;
   const ok = await askConfirm({
     header: '🚨 تأكيد مسح السجلات',
     lead: `هتمسح ${ids.length.toLocaleString('en-US')} صف من سجل العمليات:`,
@@ -2944,17 +3508,12 @@ function updateLogExportBtn() {
   if (btn) btn.textContent = '⬇ تصدير XLSX';   // اسم ثابت — نفس زرار مزامنة المخزون
 }
 
-function clearExportWarn() {
-  const w = document.getElementById('logExportWarn');
-  if (w) { w.style.display = 'none'; w.innerHTML = ''; }
-}
-
 async function exportLogXLSX() {
-  clearExportWarn();
+  logTable.banner('');
   const btn = document.getElementById('logExportBtn');
   if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري التصدير...'; }
   try {
-    const data = await apiGet('get_logs_export', logParams());
+    const data = await apiGet('get_logs_export', logTable.params())   // نفس فلاتر الشاشة بالظبط;
     const entries = data.entries || [];
     if (!entries.length) { showToast('مفيش صفوف مطابقة للفلاتر الحالية', 'warning', 4000); return; }
 
@@ -3000,19 +3559,16 @@ async function exportLogXLSX() {
     a.click(); URL.revokeObjectURL(url);
 
     // ⬇️ الحقيقة بتيجي من الـ Worker — ممنوع الواجهة تكتب السقف عندها
-    const warn = document.getElementById('logExportWarn');
     const capKnown  = (data.cap != null && data.total != null);
     const truncated = data.truncated === true || (data.cap && entries.length >= data.cap);
     if (truncated) {
-      warn.innerHTML = `⚠️ <b>التصدير اتقص</b> — الملف فيه ${esc(entries.length.toLocaleString('en-US'))} صف`
+      logTable.banner(`<div class="export-warn">⚠️ <b>التصدير اتقص</b> — الملف فيه ${esc(entries.length.toLocaleString('en-US'))} صف`
         + (data.total != null ? ` من أصل <b>${esc(data.total.toLocaleString('en-US'))}</b> مطابقين للفلاتر` : '')
-        + `. ضيّق الفترة أو الفلاتر وصدّر على دفعات.`;
-      warn.style.display = '';
+        + `. ضيّق الفترة أو الفلاتر وصدّر على دفعات.</div>`);
       showToast(`⚠️ التصدير اتقص عند ${entries.length.toLocaleString('en-US')} صف — الملف مش كامل`, 'error', 7000);
     } else if (!capKnown) {
-      warn.innerHTML = `⚠️ <b>مش قادرين نتأكد إن الملف كامل</b> — الـ Worker مابيرجّعش عدّاد التصدير `
-        + `(محتاج نسخة ${esc(MIN_WORKER_VERSION)} على الأقل). الملف فيه ${esc(entries.length.toLocaleString('en-US'))} صف.`;
-      warn.style.display = '';
+      logTable.banner(`<div class="export-warn">⚠️ <b>مش قادرين نتأكد إن الملف كامل</b> — الـ Worker مابيرجّعش عدّاد التصدير `
+        + `(محتاج نسخة ${esc(MIN_WORKER_VERSION)} على الأقل). الملف فيه ${esc(entries.length.toLocaleString('en-US'))} صف.</div>`);
       showToast(`تم تنزيل ${entries.length.toLocaleString('en-US')} صف — راجع البانر فوق الجدول`, 'warning', 6000);
     } else {
       showToast(`تم تصدير ${entries.length.toLocaleString('en-US')} عملية ✓`, 'success');
@@ -3031,7 +3587,6 @@ updateSettingsBtn();
 updateLoginSettingsBtn();
 loadEmployeesList();
 checkWorkerVersion();      // بيسكت لو الإعدادات لسه مش مضبوطة (بند ٢٩)
-initLogFilters();          // قوايم الفلاتر + حالة الأيقونة والترتيب
 
 </script>
 
