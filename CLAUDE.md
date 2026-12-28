@@ -2,14 +2,14 @@
 
 # مزامنة أسعار Stylebox (`Stylebox-Price-Sync`)
 
-![version](https://img.shields.io/badge/version-v1.6.0-blue)
+![version](https://img.shields.io/badge/version-v1.7.0-blue)
 
 **بتعمل إيه:** بتستقبل ويبهوك `PRODUCTS_UPDATE` من Shopify وبتزامن سعر أي
 variant مربوط بـ `custom.wordpress_variation_id` مع WooCommerce (stylebox.online)
 تلقائيًا، مع هامش سعر ثابت (`PRICE_DIFFERENCE`) وTriple-check (SKU + GTIN).
 فيها كمان مزامنة شاملة يدوية (`bulk_sync_all`) لكل الكتالوج صفحة صفحة.
 **مين بيستخدمها:** حسابات / إدارة المخزون — تشغيل تلقائي بالكامل، الواجهة للمراقبة والمزامنة الشاملة اليدوية بس.
-**الإصدار:** Worker `v1.6.0` · الواجهة `v1.8.0`   ← الاتنين مستقلين (v1.5.0 = مسح سجلات من شاشة السجل · v1.4.0 = حل الـ 429: دفعات + circuit breaker + استئناف). خط الأساس
+**الإصدار:** Worker `v1.7.0` · الواجهة `v1.8.0`   ← الاتنين مستقلين (v1.7.0 = سطرين شوبيفاي في diag · v1.5.0 = مسح سجلات من شاشة السجل · v1.4.0 = حل الـ 429: دفعات + circuit breaker + استئناف). خط الأساس
 وقت النقل لـ git كان `v1.0.0`/`v1.0.0` (26-08-2026)؛ الرفع الحالي من جردة
 12-09-2026 (دفعات ١+٢+٣ في v1.1.0، ودفعات ٤+٥ في v1.2.0)، و`v1.2.1` (24-09-2026)
 بتاعة `check-log-values.mjs` المصلَّح + تسجيل الـ١٦ قيمة كاملة في
@@ -31,7 +31,7 @@ Step 7-ج).
 | `POST /webhook` | مستقبِل ويبهوك Shopify `PRODUCTS_UPDATE` — HMAC بـ `CLIENT_SECRET` (مش `SHOPIFY_WEBHOOK_SECRET` — مسجّل عن طريق Webhook Control Center) |
 | `check_employee` / `register_pin` / `verify_employee` / `log_logout` / `get_employees` | Universal D1 Auth القياسي |
 | `bulk_sync_all` | صفحة واحدة (40 variant) من كل الكتالوج — بترجع `cursor` للصفحة الجاية. **v1.4.0:** بتتخطّى كاش «آخر مزامنة» (`force`) وبتبعت الصفحة على دفعتين (≈ نداءين لووردبريس). الرد: `ok` · `scanned` · `linked` · `results` (عدّادات الخمس مفردات) · `deferred` · `rateLimited` · `retryAfterSec` · `hasMore` · `nextCursor` · `done`. لو `rateLimited:true` فـ `nextCursor` = **نفس cursor الصفحة** والواجهة بتعيدها بعد انتظار |
-| `diag` | فحص ذاتي **بدون أي كتابة**: الأسرار (أسماء وأطوال بس) · `PRICE_DIFFERENCE` **بقيمتها** (var مش سر، وهي الفخ الموثّق تحت) · D1 والجدولين · شوبيفاي OAuth والصلاحيات و`throttleStatus` · endpoint ووردبريس القديم (GET على variation وهمي، 404 = شغّال والسر مقبول) **+ endpoint الدفعات** (`POST variation-prices` بـ `items: []` — **400 = شغّال**، `404` = السنيپت لسه ما اتلصقش، `401/403` = السر غلط) |
+| `diag` | فحص ذاتي **بدون أي كتابة**: الأسرار (أسماء وأطوال بس) · `PRICE_DIFFERENCE` **بقيمتها** (var مش سر، وهي الفخ الموثّق تحت) · D1 والجدولين · شوبيفاي OAuth والصلاحيات و`throttleStatus` و`actualQueryCost` · **(v1.7.0)** `تطبيق شوبيفاي (Custom App)` (الاسم · Client ID) و`شوبيفاي API version` (المطلوب · الفعلي من هيدر `X-Shopify-API-Version` — أحمر لو مختلفين، من نفس ثابت `SHOPIFY_API_VERSION` اللي بيستخدمه `shopifyGQL`) · endpoint ووردبريس القديم (GET على variation وهمي، 404 = شغّال والسر مقبول) **+ endpoint الدفعات** (`POST variation-prices` بـ `items: []` — **400 = شغّال**، `404` = السنيپت لسه ما اتلصقش، `401/403` = السر غلط) |
 | `delete_logs` | **(POST)** مسح صفوف من سجل العمليات. `mode:'ids'` (المحدد، ≤500) أو `mode:'filter'` (كل المطابق للفلاتر؛ `expectedTotal` + `untilTs` إلزاميين، سقف 5000 في النداء ويرجّع `remaining`). مقيّد بـ `tool` الأداة من الكود، وlogin/logout مستثنيين، والموظف لازم نشط. المطابق فعليًا > `expectedTotal` → **409** ومفيش مسح. **مفيش تراجع** — كل عملية بتكتب صف `logs_deleted`. الرد: `ok` · `deleted` · `remaining` · `logged` |
 | `get_retry_queue` | **(v1.6.0)** طابور الإعادة (قراءة فقط): `pending` · `oldest` · `rows` (أول ٢٠) — بيغذّي كارت ⏳ في الواجهة |
 | `get_config` | نسخة الـ Worker (`WORKER_VERSION`) — الواجهة بتقارنها بـ `MIN_WORKER_VERSION` عندها وبتحذّر لو الـ Worker أقدم (Promote ناقص / rollback) |
@@ -242,13 +242,13 @@ variants متتبَّعة في stylebox_price_sync_state: 801
 
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
-| ecommoda-worker-builder | v4.2.0 |
+| ecommoda-worker-builder | v4.6.1 |
 | ecommoda-html-builder | v9.1.1 |
 | ecommoda-constants | v6.0.1 |
 | shopify-graphql-helper | v3.2.0 |
 | woocommerce-sync-helper | v2.2.0 |
 
-آخر مطابقة: 07-12-2026 · `index.js` v1.6.0 · `index.html` v1.8.0
+آخر مطابقة: 28-12-2026 · `index.js` v1.7.0 · `index.html` v1.8.0
 🔴 معلّقة:
 - ✅ **07-12-2026 (واجهة v1.8.0، بلا تغيير Worker):** شاشة السجل متطابقة مع `Stylebox-Stock-Sync`: زرار «🚨 مسح السجلات» واحد (أحمر، مقفول لحد التحديد) بدل «مسح المحدد» + «مسح كل المطابق للفلاتر»، وزرار «⬇ تصدير XLSX» وتحديث بنفس اللون الأخضر. **«مسح كل المطابق للفلاتر» اتشال من الواجهة فقط** — `delete_logs mode:'filter'` لسه شغّال في الـ Worker.
 - ✅ **اتقفل 07-12-2026:** خطأ `Cannot access 'loginMode' before initialization` — كتلة Init (`loadEmployeesList()` …) كانت بتتنادى قبل `let loginMode` في §AUTH-JS، فلما الإعدادات تكون ناقصة (جهاز جديد) كانت بترمي وتوقّف باقي السكربت (حتى `initLogFilters`). اتنقلت لآخر السكربت.
@@ -277,6 +277,6 @@ variants متتبَّعة في stylebox_price_sync_state: 801
 
 ---
 
-آخر تحديث: 07-12-2026 — واجهة v1.8.0: زرار 🚨 مسح السجلات الموحّد + توحيد أزرار السجل. · 07-12-2026 — v1.6.0: مهلة + 52x + كاش توكن + طابور إعادة + Cron ١٥ دقيقة + كارت الطابور. · 21-11-2026 — 23:10 — v1.5.0: مسح سجلات من شاشة السجل (المحدد / كل المطابق للفلاتر) + صف تدقيق `logs_deleted`
+آخر تحديث: 28-12-2026 — v1.7.0: مواءمة worker-builder v4.6.1 — سطرين شوبيفاي في diag (التطبيق + API version المطلوب/الفعلي) وثابت `SHOPIFY_API_VERSION` واحد للنداء والفحص (صفر تغيير في منطق المزامنة، والواجهة زي ما هي). · 07-12-2026 — واجهة v1.8.0: زرار 🚨 مسح السجلات الموحّد + توحيد أزرار السجل. · 07-12-2026 — v1.6.0: مهلة + 52x + كاش توكن + طابور إعادة + Cron ١٥ دقيقة + كارت الطابور. · 21-11-2026 — 23:10 — v1.5.0: مسح سجلات من شاشة السجل (المحدد / كل المطابق للفلاتر) + صف تدقيق `logs_deleted`
 
 </div>
